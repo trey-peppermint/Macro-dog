@@ -1,0 +1,43 @@
+version = 1
+revision = 5
+requires-python = "==3.12.*"
+
+[manifest]
+members = [
+    "macro-dog",
+    "macrodog-cad",
+    "macrodog-contract",
+    "macrodog-runtime",
+    "macrodog-sim",
+]
+
+[[package]]
+name = "macro-dog"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "macrodog-contract" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "macrodog-contract", editable = "contract" }]
+
+[[package]]
+name = "macrodog-cad"
+version = "0.0.0"
+source = { virtual = "cad" }
+
+[[package]]
+name = "macrodog-contract"
+version = "0.1.0"
+source = { editable = "contract" }
+
+[[package]]
+name = "macrodog-runtime"
+version = "0.0.0"
+source = { virtual = "runtime" }
+
+[[package]]
+name = "macrodog-sim"
+version = "0.0.0"
+source = { virtual = "sim" }
