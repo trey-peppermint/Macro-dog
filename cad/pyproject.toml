@@ -1,8 +1,24 @@
 [project]
 name = "macrodog-cad"
-version = "0.0.0"
-description = "Workspace member reserved for parametric CAD. No geometry in this revision."
+version = "0.1.0"
+description = "Clean-room parametric CAD for Macro Dog. Geometry is generated from params/robot.toml."
 requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+    "build123d==0.14.0",
+    "macrodog-contract",
+]
 
-[tool.uv]
-package = false
+[project.scripts]
+macrodog-cad = "macrodog_cad.cli:main"
+
+# build123d pulls the OpenCascade kernel (LGPL-2.1) as an unmodified wheel.
+# That kernel is a build-time tool only. It is not copied into this repo and
+# it is not shipped on the robot.
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["macrodog_cad"]

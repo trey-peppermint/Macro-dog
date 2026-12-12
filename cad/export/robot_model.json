@@ -1,0 +1,2063 @@
+{
+  "schema_version": "0.1.0",
+  "name": "macro-dog",
+  "parameter_sha256": "52bff63b76a1ecb693a30497f4978f5b1c09017fdb5cc5beb873cdcab03c264d",
+  "parameter_path": "params/robot.toml",
+  "root_link": "hip_front",
+  "variant": "rigid",
+  "spine_interface": "standard_flange",
+  "units": {
+    "length": "m",
+    "mass": "kg",
+    "inertia": "kg*m^2",
+    "angle": "rad"
+  },
+  "frame": "x_forward_y_left_z_up",
+  "frames": {
+    "positive_hip_abduction": "right_hand_about_plus_x",
+    "positive_hip_pitch": "thigh_rearward",
+    "positive_knee": "flexion_backward",
+    "knee_right_hand_axis": [
+      0.0,
+      -1.0,
+      0.0
+    ],
+    "knee_axis_note": "params records the knee axis line as +y. Positive flexion_backward is a right-hand rotation about -y, so the standing pose (hip pitch = half the knee angle) puts the foot under the hip."
+  },
+  "policy_joints": [
+    "fl_hip_abduction",
+    "fl_hip_pitch",
+    "fl_knee",
+    "fr_hip_abduction",
+    "fr_hip_pitch",
+    "fr_knee",
+    "rl_hip_abduction",
+    "rl_hip_pitch",
+    "rl_knee",
+    "rr_hip_abduction",
+    "rr_hip_pitch",
+    "rr_knee"
+  ],
+  "outside_policy": [
+    "head",
+    "visor",
+    "ear_fins",
+    "tail",
+    "camera"
+  ],
+  "mass_kg": 10.08153386,
+  "shell_mass_kg": 1.20051838,
+  "mass_cap_kg": 10.5,
+  "standing_foot_in_hip_pitch_m": [
+    -0.0,
+    0.0,
+    -0.28036371
+  ],
+  "links": [
+    {
+      "name": "hip_front",
+      "inertial": {
+        "mass_kg": 4.43750962,
+        "com_m": [
+          -0.23490729,
+          0.00292051,
+          0.00263797
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.01390476,
+          "iyy": 0.11553787,
+          "izz": 0.12438571,
+          "ixy": -0.0001284,
+          "ixz": -0.00082081,
+          "iyz": -0.00019908
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "pelvis_cross_front",
+          "mass_kg": 0.01944,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "pelvis_plate_frontl",
+          "mass_kg": 0.026244,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "haa_actuator_frontl",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "haa_sleeve_frontl",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "haa_bearing_frontl",
+          "mass_kg": 0.03705069,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "yaw_interface_frontl",
+          "mass_kg": 0.0077207,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "pelvis_plate_frontr",
+          "mass_kg": 0.026244,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "haa_actuator_frontr",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "haa_sleeve_frontr",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "haa_bearing_frontr",
+          "mass_kg": 0.03705069,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "yaw_interface_frontr",
+          "mass_kg": 0.0077207,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "spine_flange_front",
+          "mass_kg": 0.06079082,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "spine_clamp_front_0",
+          "mass_kg": 0.02625106,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "spine_clamp_front_1",
+          "mass_kg": 0.02625106,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "pelvis_cross_rear",
+          "mass_kg": 0.01944,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "pelvis_plate_rearl",
+          "mass_kg": 0.026244,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "haa_actuator_rearl",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "haa_sleeve_rearl",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "haa_bearing_rearl",
+          "mass_kg": 0.03705069,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "yaw_interface_rearl",
+          "mass_kg": 0.0077207,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "pelvis_plate_rearr",
+          "mass_kg": 0.026244,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "haa_actuator_rearr",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "haa_sleeve_rearr",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "haa_bearing_rearr",
+          "mass_kg": 0.03705069,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "yaw_interface_rearr",
+          "mass_kg": 0.0077207,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "spine_flange_rear",
+          "mass_kg": 0.06079082,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "spine_clamp_rear_0",
+          "mass_kg": 0.02625106,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "spine_clamp_rear_1",
+          "mass_kg": 0.02625106,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "spine_tube_0",
+          "mass_kg": 0.05492761,
+          "material": "carbon_fiber",
+          "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "spine_tube_1",
+          "mass_kg": 0.05492761,
+          "material": "carbon_fiber",
+          "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fl_hip_cowl",
+          "mass_kg": 0.06005481,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_hip_cowl",
+          "mass_kg": 0.0600547,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_hip_cowl",
+          "mass_kg": 0.05825556,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_hip_cowl",
+          "mass_kg": 0.05825564,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "bridge_shell",
+          "mass_kg": 0.09966229,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "electronics_tray",
+          "mass_kg": 0.17836896,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "battery_pack",
+          "mass_kg": 1.05,
+          "material": "lipo",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "compute",
+          "mass_kg": 0.176,
+          "material": "electronics",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "harness",
+          "mass_kg": 0.18,
+          "material": "copper",
+          "process": "allowance",
+          "source": "estimate",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fasteners",
+          "mass_kg": 0.12,
+          "material": "steel",
+          "process": "allowance",
+          "source": "estimate",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "imu_board",
+          "mass_kg": 0.008,
+          "material": "fr4",
+          "process": "purchased",
+          "source": "estimate",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "tail_mount",
+          "mass_kg": 0.0082944,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.61,
+            0.33,
+            0.16
+          ],
+          "origin_xyz_m": [
+            -0.225,
+            0.0,
+            0.02
+          ]
+        }
+      ]
+    },
+    {
+      "name": "head",
+      "inertial": {
+        "mass_kg": 0.21909052,
+        "com_m": [
+          0.06640453,
+          0.0,
+          0.00202353
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00034183,
+          "iyy": 0.00021853,
+          "izz": 0.00041128,
+          "ixy": 0.0,
+          "ixz": 6.5e-07,
+          "iyz": -0.0
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "head_shell",
+          "mass_kg": 0.09332158,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "visor",
+          "mass_kg": 0.0028448,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "camera",
+          "mass_kg": 0.098,
+          "material": "orbbec",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "ear_fin_left",
+          "mass_kg": 0.01246207,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "ear_fin_right",
+          "mass_kg": 0.01246207,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.13,
+            0.12,
+            0.1
+          ],
+          "origin_xyz_m": [
+            0.06,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fl_hip",
+      "inertial": {
+        "mass_kg": 0.56410532,
+        "com_m": [
+          0.00058754,
+          0.04116477,
+          0.00208799
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00049305,
+          "iyy": 0.00050011,
+          "izz": 0.00044415,
+          "ixy": 1.364e-05,
+          "ixz": 7e-07,
+          "iyz": 1.518e-05
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "fl_yoke",
+          "mass_kg": 0.05983744,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fl_hfe_bearing",
+          "mass_kg": 0.07397273,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fl_hfe_actuator",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fl_hfe_sleeve",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.08,
+            0.11,
+            0.08
+          ],
+          "origin_xyz_m": [
+            0.0,
+            0.035,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fl_thigh",
+      "inertial": {
+        "mass_kg": 0.62702514,
+        "com_m": [
+          -0.0,
+          0.04340525,
+          -0.03058303
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00247216,
+          "iyy": 0.0022492,
+          "izz": 0.00065982,
+          "ixy": -0.0,
+          "ixz": -0.0,
+          "iyz": -0.00064691
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "fl_thigh_plates",
+          "mass_kg": 0.08064637,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fl_knee_actuator",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fl_knee_sleeve",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "fl_driver_pulley",
+          "mass_kg": 0.01221451,
+          "material": "aluminum",
+          "process": "turned",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fl_belt",
+          "mass_kg": 0.039168,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fl_thigh_shell",
+          "mass_kg": 0.0647011,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "capsule",
+          "radius_m": 0.03,
+          "from_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "to_m": [
+            0.0,
+            0.0,
+            -0.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fl_shank",
+      "inertial": {
+        "mass_kg": 0.16510296,
+        "com_m": [
+          -0.0,
+          0.0088131,
+          -0.08977585
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00105517,
+          "iyy": 0.00101009,
+          "izz": 8.525e-05,
+          "ixy": -0.0,
+          "ixz": -0.0,
+          "iyz": -0.00013063
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "fl_shank_tube",
+          "mass_kg": 0.03056141,
+          "material": "carbon_fiber",
+          "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fl_driven_pulley",
+          "mass_kg": 0.02850053,
+          "material": "aluminum",
+          "process": "turned",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fl_knee_bearing_0",
+          "mass_kg": 0.01075132,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fl_knee_bearing_1",
+          "mass_kg": 0.01075132,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fl_ankle_flange",
+          "mass_kg": 0.00575873,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fl_foot_core",
+          "mass_kg": 0.01379285,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fl_foot_tread",
+          "mass_kg": 0.01978717,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fl_shank_shell",
+          "mass_kg": 0.04519964,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "capsule",
+          "radius_m": 0.02,
+          "from_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "to_m": [
+            0.0,
+            0.0,
+            -0.18
+          ]
+        },
+        {
+          "type": "sphere",
+          "radius_m": 0.02,
+          "center_m": [
+            0.0,
+            0.0,
+            -0.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fr_hip",
+      "inertial": {
+        "mass_kg": 0.56410532,
+        "com_m": [
+          0.00058754,
+          -0.04116477,
+          0.00208799
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00049305,
+          "iyy": 0.00050011,
+          "izz": 0.00044415,
+          "ixy": -1.364e-05,
+          "ixz": 7e-07,
+          "iyz": -1.518e-05
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "fr_yoke",
+          "mass_kg": 0.05983744,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fr_hfe_bearing",
+          "mass_kg": 0.07397273,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_hfe_actuator",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_hfe_sleeve",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.08,
+            0.11,
+            0.08
+          ],
+          "origin_xyz_m": [
+            0.0,
+            0.035,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fr_thigh",
+      "inertial": {
+        "mass_kg": 0.62702514,
+        "com_m": [
+          -0.0,
+          -0.04340525,
+          -0.03058303
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00247216,
+          "iyy": 0.0022492,
+          "izz": 0.00065982,
+          "ixy": 0.0,
+          "ixz": -0.0,
+          "iyz": 0.00064691
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "fr_thigh_plates",
+          "mass_kg": 0.08064637,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fr_knee_actuator",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_knee_sleeve",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_driver_pulley",
+          "mass_kg": 0.01221451,
+          "material": "aluminum",
+          "process": "turned",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fr_belt",
+          "mass_kg": 0.039168,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fr_thigh_shell",
+          "mass_kg": 0.0647011,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "capsule",
+          "radius_m": 0.03,
+          "from_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "to_m": [
+            0.0,
+            0.0,
+            -0.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fr_shank",
+      "inertial": {
+        "mass_kg": 0.16510296,
+        "com_m": [
+          -0.0,
+          -0.0088131,
+          -0.08977585
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00105517,
+          "iyy": 0.00101009,
+          "izz": 8.525e-05,
+          "ixy": 0.0,
+          "ixz": -0.0,
+          "iyz": 0.00013063
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "fr_shank_tube",
+          "mass_kg": 0.03056141,
+          "material": "carbon_fiber",
+          "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fr_driven_pulley",
+          "mass_kg": 0.02850053,
+          "material": "aluminum",
+          "process": "turned",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fr_knee_bearing_0",
+          "mass_kg": 0.01075132,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_knee_bearing_1",
+          "mass_kg": 0.01075132,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_ankle_flange",
+          "mass_kg": 0.00575873,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fr_foot_core",
+          "mass_kg": 0.01379285,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "fr_foot_tread",
+          "mass_kg": 0.01978717,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_shank_shell",
+          "mass_kg": 0.04519964,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "capsule",
+          "radius_m": 0.02,
+          "from_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "to_m": [
+            0.0,
+            0.0,
+            -0.18
+          ]
+        },
+        {
+          "type": "sphere",
+          "radius_m": 0.02,
+          "center_m": [
+            0.0,
+            0.0,
+            -0.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rl_hip",
+      "inertial": {
+        "mass_kg": 0.56410532,
+        "com_m": [
+          -0.00058754,
+          0.04116477,
+          0.00208799
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00049305,
+          "iyy": 0.00050011,
+          "izz": 0.00044415,
+          "ixy": -1.364e-05,
+          "ixz": -7e-07,
+          "iyz": 1.518e-05
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "rl_yoke",
+          "mass_kg": 0.05983744,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rl_hfe_bearing",
+          "mass_kg": 0.07397273,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_hfe_actuator",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_hfe_sleeve",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.08,
+            0.11,
+            0.08
+          ],
+          "origin_xyz_m": [
+            0.0,
+            0.035,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rl_thigh",
+      "inertial": {
+        "mass_kg": 0.62702514,
+        "com_m": [
+          -0.0,
+          0.04340525,
+          -0.03058303
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00247216,
+          "iyy": 0.0022492,
+          "izz": 0.00065982,
+          "ixy": -0.0,
+          "ixz": -0.0,
+          "iyz": -0.00064691
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "rl_thigh_plates",
+          "mass_kg": 0.08064637,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rl_knee_actuator",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_knee_sleeve",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_driver_pulley",
+          "mass_kg": 0.01221451,
+          "material": "aluminum",
+          "process": "turned",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rl_belt",
+          "mass_kg": 0.039168,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rl_thigh_shell",
+          "mass_kg": 0.0647011,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "capsule",
+          "radius_m": 0.03,
+          "from_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "to_m": [
+            0.0,
+            0.0,
+            -0.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rl_shank",
+      "inertial": {
+        "mass_kg": 0.16510296,
+        "com_m": [
+          -0.0,
+          0.0088131,
+          -0.08977585
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00105517,
+          "iyy": 0.00101009,
+          "izz": 8.525e-05,
+          "ixy": -0.0,
+          "ixz": -0.0,
+          "iyz": -0.00013063
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "rl_shank_tube",
+          "mass_kg": 0.03056141,
+          "material": "carbon_fiber",
+          "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rl_driven_pulley",
+          "mass_kg": 0.02850053,
+          "material": "aluminum",
+          "process": "turned",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rl_knee_bearing_0",
+          "mass_kg": 0.01075132,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_knee_bearing_1",
+          "mass_kg": 0.01075132,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_ankle_flange",
+          "mass_kg": 0.00575873,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rl_foot_core",
+          "mass_kg": 0.01379285,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rl_foot_tread",
+          "mass_kg": 0.01978717,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_shank_shell",
+          "mass_kg": 0.04519964,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "capsule",
+          "radius_m": 0.02,
+          "from_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "to_m": [
+            0.0,
+            0.0,
+            -0.18
+          ]
+        },
+        {
+          "type": "sphere",
+          "radius_m": 0.02,
+          "center_m": [
+            0.0,
+            0.0,
+            -0.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rr_hip",
+      "inertial": {
+        "mass_kg": 0.56410532,
+        "com_m": [
+          -0.00058754,
+          -0.04116477,
+          0.00208799
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00049305,
+          "iyy": 0.00050011,
+          "izz": 0.00044415,
+          "ixy": 1.364e-05,
+          "ixz": -7e-07,
+          "iyz": -1.518e-05
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "rr_yoke",
+          "mass_kg": 0.05983744,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rr_hfe_bearing",
+          "mass_kg": 0.07397273,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_hfe_actuator",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_hfe_sleeve",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.08,
+            0.11,
+            0.08
+          ],
+          "origin_xyz_m": [
+            0.0,
+            0.035,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rr_thigh",
+      "inertial": {
+        "mass_kg": 0.62702514,
+        "com_m": [
+          -0.0,
+          -0.04340525,
+          -0.03058303
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00247216,
+          "iyy": 0.0022492,
+          "izz": 0.00065982,
+          "ixy": 0.0,
+          "ixz": -0.0,
+          "iyz": 0.00064691
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "rr_thigh_plates",
+          "mass_kg": 0.08064637,
+          "material": "aluminum",
+          "process": "plate",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rr_knee_actuator",
+          "mass_kg": 0.405,
+          "material": "robstride_rs02",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_knee_sleeve",
+          "mass_kg": 0.02529516,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_driver_pulley",
+          "mass_kg": 0.01221451,
+          "material": "aluminum",
+          "process": "turned",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rr_belt",
+          "mass_kg": 0.039168,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rr_thigh_shell",
+          "mass_kg": 0.0647011,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "capsule",
+          "radius_m": 0.03,
+          "from_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "to_m": [
+            0.0,
+            0.0,
+            -0.2
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rr_shank",
+      "inertial": {
+        "mass_kg": 0.16510296,
+        "com_m": [
+          -0.0,
+          -0.0088131,
+          -0.08977585
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00105517,
+          "iyy": 0.00101009,
+          "izz": 8.525e-05,
+          "ixy": 0.0,
+          "ixz": -0.0,
+          "iyz": 0.00013063
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "rr_shank_tube",
+          "mass_kg": 0.03056141,
+          "material": "carbon_fiber",
+          "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rr_driven_pulley",
+          "mass_kg": 0.02850053,
+          "material": "aluminum",
+          "process": "turned",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rr_knee_bearing_0",
+          "mass_kg": 0.01075132,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_knee_bearing_1",
+          "mass_kg": 0.01075132,
+          "material": "steel",
+          "process": "purchased",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_ankle_flange",
+          "mass_kg": 0.00575873,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rr_foot_core",
+          "mass_kg": 0.01379285,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "rr_foot_tread",
+          "mass_kg": 0.01978717,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_shank_shell",
+          "mass_kg": 0.04519964,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "capsule",
+          "radius_m": 0.02,
+          "from_m": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "to_m": [
+            0.0,
+            0.0,
+            -0.18
+          ]
+        },
+        {
+          "type": "sphere",
+          "radius_m": 0.02,
+          "center_m": [
+            0.0,
+            0.0,
+            -0.2
+          ]
+        }
+      ]
+    }
+  ],
+  "joints": [
+    {
+      "name": "fl_hip_abduction",
+      "type": "revolute",
+      "parent": "hip_front",
+      "child": "fl_hip",
+      "origin_xyz_m": [
+        0.0,
+        0.055,
+        0.0
+      ],
+      "policy": true,
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range_rad": [
+        -0.78539816,
+        0.78539816
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "robstride_rs02",
+      "can_bus": "can0",
+      "can_id": 11
+    },
+    {
+      "name": "fl_hip_pitch",
+      "type": "revolute",
+      "parent": "fl_hip",
+      "child": "fl_thigh",
+      "origin_xyz_m": [
+        0.0,
+        0.07,
+        0.0
+      ],
+      "policy": true,
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range_rad": [
+        -2.0943951,
+        2.0943951
+      ],
+      "default_rad": 0.79412481,
+      "drive_ratio": 1.0,
+      "actuator": "robstride_rs02",
+      "can_bus": "can0",
+      "can_id": 12
+    },
+    {
+      "name": "fl_knee",
+      "type": "revolute",
+      "parent": "fl_thigh",
+      "child": "fl_shank",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        -0.2
+      ],
+      "policy": true,
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range_rad": [
+        0.34906585,
+        2.70526034
+      ],
+      "default_rad": 1.58824962,
+      "drive_ratio": 1.5,
+      "actuator": "robstride_rs02",
+      "can_bus": "can0",
+      "can_id": 13
+    },
+    {
+      "name": "fr_hip_abduction",
+      "type": "revolute",
+      "parent": "hip_front",
+      "child": "fr_hip",
+      "origin_xyz_m": [
+        0.0,
+        -0.055,
+        0.0
+      ],
+      "policy": true,
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range_rad": [
+        -0.78539816,
+        0.78539816
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "robstride_rs02",
+      "can_bus": "can0",
+      "can_id": 21
+    },
+    {
+      "name": "fr_hip_pitch",
+      "type": "revolute",
+      "parent": "fr_hip",
+      "child": "fr_thigh",
+      "origin_xyz_m": [
+        0.0,
+        -0.07,
+        0.0
+      ],
+      "policy": true,
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range_rad": [
+        -2.0943951,
+        2.0943951
+      ],
+      "default_rad": 0.79412481,
+      "drive_ratio": 1.0,
+      "actuator": "robstride_rs02",
+      "can_bus": "can0",
+      "can_id": 22
+    },
+    {
+      "name": "fr_knee",
+      "type": "revolute",
+      "parent": "fr_thigh",
+      "child": "fr_shank",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        -0.2
+      ],
+      "policy": true,
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range_rad": [
+        0.34906585,
+        2.70526034
+      ],
+      "default_rad": 1.58824962,
+      "drive_ratio": 1.5,
+      "actuator": "robstride_rs02",
+      "can_bus": "can0",
+      "can_id": 23
+    },
+    {
+      "name": "rl_hip_abduction",
+      "type": "revolute",
+      "parent": "hip_front",
+      "child": "rl_hip",
+      "origin_xyz_m": [
+        -0.45,
+        0.055,
+        0.0
+      ],
+      "policy": true,
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range_rad": [
+        -0.78539816,
+        0.78539816
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "robstride_rs02",
+      "can_bus": "can1",
+      "can_id": 31
+    },
+    {
+      "name": "rl_hip_pitch",
+      "type": "revolute",
+      "parent": "rl_hip",
+      "child": "rl_thigh",
+      "origin_xyz_m": [
+        0.0,
+        0.07,
+        0.0
+      ],
+      "policy": true,
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range_rad": [
+        -2.0943951,
+        2.0943951
+      ],
+      "default_rad": 0.79412481,
+      "drive_ratio": 1.0,
+      "actuator": "robstride_rs02",
+      "can_bus": "can1",
+      "can_id": 32
+    },
+    {
+      "name": "rl_knee",
+      "type": "revolute",
+      "parent": "rl_thigh",
+      "child": "rl_shank",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        -0.2
+      ],
+      "policy": true,
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range_rad": [
+        0.34906585,
+        2.70526034
+      ],
+      "default_rad": 1.58824962,
+      "drive_ratio": 1.5,
+      "actuator": "robstride_rs02",
+      "can_bus": "can1",
+      "can_id": 33
+    },
+    {
+      "name": "rr_hip_abduction",
+      "type": "revolute",
+      "parent": "hip_front",
+      "child": "rr_hip",
+      "origin_xyz_m": [
+        -0.45,
+        -0.055,
+        0.0
+      ],
+      "policy": true,
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range_rad": [
+        -0.78539816,
+        0.78539816
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "robstride_rs02",
+      "can_bus": "can1",
+      "can_id": 41
+    },
+    {
+      "name": "rr_hip_pitch",
+      "type": "revolute",
+      "parent": "rr_hip",
+      "child": "rr_thigh",
+      "origin_xyz_m": [
+        0.0,
+        -0.07,
+        0.0
+      ],
+      "policy": true,
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range_rad": [
+        -2.0943951,
+        2.0943951
+      ],
+      "default_rad": 0.79412481,
+      "drive_ratio": 1.0,
+      "actuator": "robstride_rs02",
+      "can_bus": "can1",
+      "can_id": 42
+    },
+    {
+      "name": "rr_knee",
+      "type": "revolute",
+      "parent": "rr_thigh",
+      "child": "rr_shank",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        -0.2
+      ],
+      "policy": true,
+      "axis": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "range_rad": [
+        0.34906585,
+        2.70526034
+      ],
+      "default_rad": 1.58824962,
+      "drive_ratio": 1.5,
+      "actuator": "robstride_rs02",
+      "can_bus": "can1",
+      "can_id": 43
+    },
+    {
+      "name": "head_mount",
+      "type": "fixed",
+      "parent": "hip_front",
+      "child": "head",
+      "origin_xyz_m": [
+        0.095,
+        0.0,
+        0.045
+      ],
+      "policy": false
+    }
+  ],
+  "actuators": {
+    "part": "robstride_rs02",
+    "count": 12,
+    "mass_kg": 0.405,
+    "peak_nm": 17.0,
+    "rated_nm": 6.0,
+    "knee_drive": "remote_hip_axis",
+    "knee_ratio": 1.5,
+    "armature_kg_m2": null,
+    "armature_note": "RS02 rotor inertia is not published and is not invented here."
+  },
+  "interfaces": {
+    "spine_flange": {
+      "name": "standard_flange",
+      "bolt": "M4",
+      "pattern_yz_mm": [
+        [
+          -26,
+          -18
+        ],
+        [
+          -26,
+          18
+        ],
+        [
+          26,
+          -18
+        ],
+        [
+          26,
+          18
+        ]
+      ],
+      "dowel_diameter_mm": 4.0,
+      "tube_od_mm": 25.0,
+      "tube_count": 2
+    },
+    "hip_yaw": "bolt-on interface only; no yaw joint in v1",
+    "ankle": "bolt-on flange under the ball foot; no ankle joint in v1",
+    "bolt_on": [
+      [
+        "hip_yaw",
+        "not_in_v1"
+      ],
+      [
+        "ankle",
+        "not_in_v1"
+      ]
+    ]
+  },
+  "compute": "jetson_orin_nano_super",
+  "camera": {
+    "vendor": "orbbec",
+    "location": "front_visor"
+  },
+  "export": {
+    "meshes_committed": false,
+    "stl_step": "macrodog-cad export writes STL and STEP on demand",
+    "units_stl_default": "mm"
+  }
+}

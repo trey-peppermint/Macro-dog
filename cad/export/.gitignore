@@ -1,0 +1,8 @@
+*.stl
+*.step
+*.stp
+*.brep
+*.3mf
+*.obj
+*.ply
+meshes/
