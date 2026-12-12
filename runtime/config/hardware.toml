@@ -1,0 +1,44 @@
+# Wiring for the Jetson Orin Nano Super. Joint ranges, CAN ids, the knee
+# ratio, and the observation contract come from params/robot.toml through
+# macrodog_contract.load_robot(). Do not copy them into this file.
+#
+# CAN is a signal-only daisy chain (params bus.carries_motor_power = false).
+# Motor power is a star from the central PDB. This process never routes
+# motor power and never assumes one actuator feeds the next.
+
+[compute]
+board = "jetson_orin_nano_super"
+control_core = 2
+
+[power]
+i2c_bus = 1
+i2c_address = 64
+shunt_ohm = 0.001
+
+[imu.primary]
+kind = "lsm6dsv16x"
+spi_device = "/dev/spidev0.0"
+spi_hz = 1000000
+mount_quat_wxyz = [1.0, 0.0, 0.0, 0.0]
+fusion = "complementary"
+
+[imu.crosscheck]
+kind = "bno085"
+i2c_bus = 1
+i2c_address = 74
+enabled = true
+max_disagreement_rad = 0.15
+
+[camera]
+kind = "orbbec"
+mount = "front_visor"
+device = ""
+
+[teleop]
+gamepad = ""
+
+[socketcan.can0]
+interface = "can0"
+
+[socketcan.can1]
+interface = "can1"

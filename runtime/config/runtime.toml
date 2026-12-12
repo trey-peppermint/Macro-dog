@@ -1,0 +1,9 @@
+# Mode, policy path, and log path. The control rate is the contract rate
+# from params (50 Hz). A second rate is not accepted.
+
+mode = "mock"
+policy_path = ""
+model_path = ""
+log_dir = ""
+lockstep = true
+sim_substeps = 4

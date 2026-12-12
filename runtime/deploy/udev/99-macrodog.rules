@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
+SUBSYSTEM=="spidev", GROUP="macrodog", MODE="0660"
+SUBSYSTEM=="i2c-dev", GROUP="macrodog", MODE="0660"
+KERNEL=="can*", SUBSYSTEM=="net", GROUP="macrodog", MODE="0660"

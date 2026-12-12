@@ -1,0 +1,20 @@
+[Unit]
+Description=Macro Dog 50 Hz control loop
+After=network.target macrodog-can.service
+Wants=macrodog-can.service
+# Tick logs are written by this process when runtime.toml log_dir is set.
+
+[Service]
+Type=notify
+User=macrodog
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/macrodog/.venv/bin/macrodog run --mode hw
+Restart=on-failure
+WatchdogSec=1
+CPUAffinity=2
+Nice=-20
+LimitRTPRIO=99
+LimitMEMLOCK=infinity
+
+[Install]
+WantedBy=multi-user.target
