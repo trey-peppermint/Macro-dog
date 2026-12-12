@@ -2,6 +2,7 @@
 """Run one workstream's tests when that tree is present.
 
 Usage: run_area.py runtime --path-also contract
+       run_area.py sim --path-also runtime contract
 
 Exits 0 when none of the named test directories exist. Does not install or
 import a workstream that was not named. Third-party dependencies come from
@@ -90,7 +91,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("areas", nargs="+", choices=sorted(AREAS))
     parser.add_argument(
-        "--path-also", action="append", default=[], choices=sorted(AREAS)
+        "--path-also",
+        nargs="+",
+        default=[],
+        choices=sorted(AREAS),
+        help="Source trees to add to PYTHONPATH without installing them.",
     )
     parser.add_argument("--nightly", action="store_true")
     args = parser.parse_args(argv)
