@@ -15,7 +15,7 @@ are not loaded.
 
 The frame is aluminum and PA-CF, with PETG cosmetic shells. The CAD manifest
 at `cad/export/robot_model.json` is the inertia source. Its assembled mass is
-10.08 kg, under the 10.5 kg cap. Shell mass (1.20 kg) is already inside the
+10.331 kg, under the 10.5 kg cap. Shell mass (1.184 kg) is already inside the
 link inertias and is not added again. Shells are not collision geometry, so
 they do not change the foot radius or the thigh and shank joint offsets.
 
@@ -48,10 +48,12 @@ applied in this decoder. Joint-side torque, speed, and reflected inertia
 already include it. The runtime joint map applies the ratio when it builds an
 actuator command.
 
-Observation v1 is 53 floats. The 17-value prefix is `base_ang_vel` (3),
+Observation v2 is 71 floats. The 17-value prefix is `base_ang_vel` (3),
 `projected_gravity` (3), `velocity_cmd` (3), `pose_cmd` (2), `gait_cmd` (4),
 and `gait_clock` (2). Then `joint_pos`, `joint_vel`, and `last_action`, 12
-each.
+each, then `head_joint_pos`, `head_joint_vel`, and `head_joint_target`, 6
+each. The action stays the 12 leg joints. Head motion is randomized around
+the policy, and a jaw payload of 0–250 g is applied on the jaw body.
 
 The exported ONNX file stores that layout in one `macrodog_contract` metadata
 entry: layout version, control rate, joint order, observation terms, action

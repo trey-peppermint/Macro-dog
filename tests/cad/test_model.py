@@ -26,7 +26,14 @@ JOINT_ORDER = (
 
 
 def test_checks_pass(model):
+    from macrodog_cad.audit import measure
+
     assert problems(model) == []
+    gaps = measure(model)
+    assert 0.15 <= gaps["neck_to_yaw_ring_mm"] <= 0.40
+    assert 0.15 <= gaps["neck_to_pelvis_left_mm"] <= 0.45
+    assert 0.15 <= gaps["neck_to_pelvis_right_mm"] <= 0.45
+    assert gaps["visor_flange_overlap_mm3"] >= 150.0
 
 
 def test_policy_joints_and_head(model):
@@ -35,7 +42,13 @@ def test_policy_joints_and_head(model):
     head = next(joint for joint in model.joints if joint.name == "head_mount")
     assert head.joint_type == "fixed"
     assert head.policy is False
-    assert head.child == "head"
+    assert head.child == "head_yaw_link"
+    head_names = tuple(
+        joint.name
+        for joint in model.joints
+        if not joint.policy and joint.joint_type == "revolute"
+    )
+    assert head_names == model.params.head_joint_names
     for name in model.params.policy.outside_policy:
         assert name not in model.policy_joint_names()
     assert "tail" not in model.policy_joint_names()

@@ -9,15 +9,17 @@ Parameters and joint order come from [`params/robot.toml`](../params/robot.toml)
 ## Safety
 
 - Motor power leaves the central distribution board on a dedicated pair per actuator. The CAN daisy chain is signal only. Before any supply is connected, confirm no motor voltage is present on a CAN connector.
-- The hardware e-stop must drop motor power with the computer off or crashed. Logic power stays up so the Jetson and the log survive.
-- Charge the 6S packs outside the robot, in a LiPo bag, on a balance charger. Do not charge them in the chassis.
+- The rear/top guarded e-stop must drop motor-bus power with the computer off or crashed. Logic power stays up so the Jetson and the log survive. Every hardware sample reports pack voltage and whether that e-stop is latched.
+- Charge the 6S packs outside the robot, in a LiPo bag, on a balance charger. The rear/side panel port is for shore power and for connecting that charger. Do not balance-charge the packs in the chassis.
 - Actuators stay unpowered until a person is at the e-stop. The first motion is one joint, at low impedance gain, with the robot supported.
-- Head, visor, ear-fins, tail, and the Orbbec are not part of the locomotion policy. A camera fault is not a reason to command the legs.
+- Hardware mode does not enter walk until a policy is loaded whose ONNX metadata matches the contract, including the six head joints. A missing or mismatched policy stays out of walk.
+- The head bus is Feetech STS on `head_uart` (yaw, pitch, roll, both ears, jaw). It is not a CAN id and it is not an RS02. Visor, speaker, microphone, eyes, tail, and the Orbbec are not locomotion actions. A camera or audio fault is not a reason to command the legs.
+- The dorsal gantry loop is the lift point. It is bolted into the chassis. Do not lift the robot by the PETG shell. The battery hatch, anti-spark switch, main fuse, and motor-bus fuses are the power service points. The debug cover is the USB-C, Ethernet, and CAN access.
 
 ## Stages
 
 1. **Continuity.** Pack leads land on the main fuse and the motor switch. Each actuator power pair lands on the distribution board. CAN is daisy-chained on `can0` (front, ids 11–13 and 21–23) and `can1` (rear, ids 31–33 and 41–43).
-2. **Logic only.** Motor switch open. The Jetson boots. The LSM6DSV16X answers on SPI. Opening and closing the e-stop does not reset the computer.
+2. **Logic only.** Motor switch open. The Jetson boots. The LSM6DSV16X answers on SPI from the torso-center mount. Opening and closing the e-stop does not reset the computer, and the sample shows the latch. The head bus answers ids 1–6 with torque disabled.
 3. **Bus scan.** Motor power on, gains at zero, robot supported. Both buses show the twelve ids in the parameter file. A missing id stops the bring-up.
 4. **One joint.** Low stiffness and damping on a single actuator. Confirm the sign against the frame convention in the architecture note: positive hip pitch moves the thigh rearward, positive knee flexion folds the knee backward. Record any motor invert in the runtime wiring file, not in `params/robot.toml`.
 5. **Hung on a stand.** All twelve joints, still supported, through a slow sweep inside the joint ranges.

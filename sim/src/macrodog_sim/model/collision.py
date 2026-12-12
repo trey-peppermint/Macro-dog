@@ -9,7 +9,18 @@ may touch the ground; that is a world geom, not a body pair.
 
 from __future__ import annotations
 
-WELDED = frozenset({"hip_front", "hip_rear", "bridge", "head"})
+WELDED = frozenset({
+    "hip_front",
+    "hip_rear",
+    "bridge",
+    "head_yaw_link",
+    "head_pitch_link",
+    "head_roll_link",
+    "head",
+    "jaw",
+    "ear_left",
+    "ear_right",
+})
 LEG_PREFIXES = ("fl_", "fr_", "rl_", "rr_")
 
 

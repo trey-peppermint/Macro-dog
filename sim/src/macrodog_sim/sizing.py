@@ -19,7 +19,7 @@ def stand_report(*, seconds: float = 2.0) -> dict:
     peak = np.zeros(env.actions.size)
     for _ in range(steps):
         env.step(action)
-        peak = np.maximum(peak, np.abs(env.data[0].actuator_force))
+        peak = np.maximum(peak, np.abs(env.data[0].actuator_force[env.leg_act]))
     return {
         "seconds": seconds,
         "height_m": float(env.data[0].qpos[2]),

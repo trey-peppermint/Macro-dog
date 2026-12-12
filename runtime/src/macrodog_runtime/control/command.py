@@ -63,12 +63,16 @@ def observation_terms(
     joint_velocity: np.ndarray,
     last_action: np.ndarray,
     default_position: tuple[float, ...],
+    head_position: np.ndarray | None = None,
+    head_velocity: np.ndarray | None = None,
+    head_target: np.ndarray | None = None,
+    head_default: tuple[float, ...] = (),
 ) -> dict[str, tuple[float, ...]]:
     joint_delta = tuple(
         float(joint_position[index]) - default_position[index]
         for index in range(len(default_position))
     )
-    return {
+    terms = {
         "base_ang_vel": _three(angular_velocity),
         "projected_gravity": _three(projected_gravity),
         "velocity_cmd": velocity_cmd,
@@ -79,6 +83,19 @@ def observation_terms(
         "joint_vel": tuple(float(value) for value in joint_velocity),
         "last_action": tuple(float(value) for value in last_action),
     }
+    if head_position is not None and head_default:
+        velocity = () if head_velocity is None else head_velocity
+        target = head_default if head_target is None else head_target
+        terms["head_joint_pos"] = tuple(
+            float(head_position[index]) - head_default[index]
+            for index in range(len(head_default))
+        )
+        terms["head_joint_vel"] = tuple(float(value) for value in velocity)
+        terms["head_joint_target"] = tuple(
+            float(target[index]) - head_default[index]
+            for index in range(len(head_default))
+        )
+    return terms
 
 
 def build_observation(

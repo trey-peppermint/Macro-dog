@@ -48,6 +48,7 @@ def expected_contract(
         "layout_version": observation.version,
         "control_hz": robot.policy.control_hz,
         "joint_names": list(robot.joint_names),
+        "head_joint_names": list(robot.head_joint_names),
         "obs_terms": [{"name": term.name, "size": term.size} for term in observation.terms],
         "obs_size": observation.size,
         "action_size": action.size,
@@ -217,8 +218,11 @@ def _check_golden(path: Path, session: object, input_name: str, output_name: str
     if not golden.is_file():
         return
     data = np.load(golden)
-    observation = np.asarray(data["observation"], dtype=np.float32).reshape(1, obs_size)
-    expected = np.asarray(data["action"], dtype=np.float32).reshape(-1)
+    try:
+        observation = np.asarray(data["observation"], dtype=np.float32).reshape(1, obs_size)
+        expected = np.asarray(data["action"], dtype=np.float32).reshape(-1)
+    except ValueError as exc:
+        raise PolicyRejected("golden.npz does not match the observation layout") from exc
     output = session.run([output_name], {input_name: observation})  # type: ignore[attr-defined]
     actual = np.asarray(output[0], dtype=np.float32).reshape(-1)
     if actual.shape != expected.shape or not np.allclose(actual, expected, atol=1.0e-4):

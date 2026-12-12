@@ -23,14 +23,15 @@ from macrodog_sim.paths import REPO_ROOT
 from macrodog_sim.ppo import Actor
 
 
-def test_observation_is_53_and_zero_action_is_home():
+def test_observation_is_71_and_zero_action_is_home():
     robot = load_robot()
     layout = observation_layout_for(robot)
     action = action_layout_for(robot)
-    assert layout.size == 53
+    assert layout.size == 71
     assert action.size == 12
     assert layout.terms[0].name == "base_ang_vel"
-    assert layout.terms[-3].name == "joint_pos"
+    assert layout.term("joint_pos").name == "joint_pos"
+    assert layout.term("head_joint_pos").size == 6
     zeros = {
         "base_ang_vel": np.zeros(3),
         "projected_gravity": np.array([0.0, 0.0, -1.0]),
@@ -41,9 +42,12 @@ def test_observation_is_53_and_zero_action_is_home():
         "joint_pos": np.zeros(12),
         "joint_vel": np.zeros(12),
         "last_action": np.zeros(12),
+        "head_joint_pos": np.zeros(6),
+        "head_joint_vel": np.zeros(6),
+        "head_joint_target": np.zeros(6),
     }
     flat = flat_observation(zeros, layout)
-    assert flat.shape == (53,)
+    assert flat.shape == (71,)
     home = joint_position_targets(
         np.zeros(12),
         default_rad=robot.default_position_rad,

@@ -52,9 +52,17 @@ __all__ = [
 
 
 def observation_layout_for(robot: RobotParams) -> ObservationLayout:
-    """Observation layout for a loaded robot, in ``robot.joint_names`` order."""
+    """Observation layout for a loaded robot.
 
-    return observation_layout(robot.joint_names, control_hz=robot.policy.control_hz)
+    Leg blocks follow ``robot.joint_names``. Head blocks follow
+    ``robot.head_joint_names`` and are not action outputs.
+    """
+
+    return observation_layout(
+        robot.joint_names,
+        control_hz=robot.policy.control_hz,
+        head_joint_names=robot.head_joint_names,
+    )
 
 
 def action_layout_for(robot: RobotParams) -> ActionLayout:

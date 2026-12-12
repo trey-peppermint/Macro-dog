@@ -2,10 +2,11 @@
 
 """Observation and action layout shared by the sim and the runtime.
 
-Version 1 is 17 prefix values plus three joint blocks. For the 12-joint
-robot that is 53 observations and 12 actions. Callers compute each
-observation term. This module only places those terms and turns an action
-into joint position targets.
+Version 2 is 17 prefix values, three blocks for the 12 locomotion joints,
+and three blocks for the head-bus joints (position, velocity, target).
+The action vector stays the 12 leg joints. Callers compute each observation
+term. This module only places those terms and turns an action into joint
+position targets.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 
 from macrodog_contract.errors import ContractError
 
-LAYOUT_VERSION = 1
+LAYOUT_VERSION = 2
 OBS_PREFIX_SIZE = 17
 GAIT_NAMES = ("stand", "walk", "trot", "gallop")
 
@@ -127,10 +128,19 @@ def observation_layout(
     joint_names: Sequence[str],
     *,
     control_hz: float,
+    head_joint_names: Sequence[str] = (),
 ) -> ObservationLayout:
-    """Build the version-1 observation layout for these joints."""
+    """Build the observation layout for the leg joints and the head bus.
+
+    ``joint_names`` are the locomotion joints. ``head_joint_names`` are
+    sensed and targeted, and they are not action outputs. An empty head
+    list is only for a caller that has not loaded the robot.
+    """
 
     names = _joint_names(joint_names)
+    heads = _optional_names(head_joint_names, "head joint names")
+    if set(names) & set(heads):
+        raise ContractError("head joints must not also be locomotion joints")
     _control_hz(control_hz)
     n_joints = len(names)
     terms: list[LayoutTerm] = []
@@ -143,24 +153,49 @@ def observation_layout(
     joint_blocks = (
         (
             "joint_pos",
+            n_joints,
             "rad",
             "Joint position minus the default pose, in joint order.",
         ),
         (
             "joint_vel",
+            n_joints,
             "rad/s",
             "Joint velocity in joint order.",
         ),
         (
             "last_action",
+            n_joints,
             "1",
             "Previous raw action. Zeros on the first tick.",
         ),
     )
-    for name, unit, definition in joint_blocks:
-        terms.append(LayoutTerm(name, cursor, n_joints, unit, definition))
-        cursor += n_joints
-    expected = OBS_PREFIX_SIZE + 3 * n_joints
+    if heads:
+        n_head = len(heads)
+        joint_blocks = joint_blocks + (
+            (
+                "head_joint_pos",
+                n_head,
+                "rad",
+                "Head-bus position minus the default pose. Not a leg action.",
+            ),
+            (
+                "head_joint_vel",
+                n_head,
+                "rad/s",
+                "Head-bus velocity.",
+            ),
+            (
+                "head_joint_target",
+                n_head,
+                "rad",
+                "Head-bus position target minus the default pose.",
+            ),
+        )
+    for name, size, unit, definition in joint_blocks:
+        terms.append(LayoutTerm(name, cursor, size, unit, definition))
+        cursor += size
+    expected = OBS_PREFIX_SIZE + 3 * n_joints + (3 * len(heads) if heads else 0)
     if cursor != expected:
         raise ContractError(
             f"observation size {cursor} does not match {expected}"
@@ -258,13 +293,20 @@ def joint_position_targets(
 
 
 def _joint_names(joint_names: Sequence[str]) -> tuple[str, ...]:
-    if isinstance(joint_names, (str, bytes)):
-        raise ContractError("joint names must be a sequence of strings")
-    names = tuple(joint_names)
-    if not names or not all(isinstance(name, str) and name for name in names):
+    names = _optional_names(joint_names, "joint names")
+    if not names:
         raise ContractError("joint names must be a non-empty sequence of strings")
+    return names
+
+
+def _optional_names(joint_names: Sequence[str], label: str) -> tuple[str, ...]:
+    if isinstance(joint_names, (str, bytes)):
+        raise ContractError(f"{label} must be a sequence of strings")
+    names = tuple(joint_names)
+    if not all(isinstance(name, str) and name for name in names):
+        raise ContractError(f"{label} must be a sequence of strings")
     if len(set(names)) != len(names):
-        raise ContractError("joint names must be unique")
+        raise ContractError(f"{label} must be unique")
     return names
 
 

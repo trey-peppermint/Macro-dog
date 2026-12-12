@@ -47,6 +47,28 @@ def load_actuators() -> ActuatorSim:
     )
 
 
+def head_joint_for(robot: RobotParams, actuators: ActuatorSim, name: str) -> Joint:
+    """Head-bus servo. Not an RS02, and not geared by the knee belt."""
+
+    spec = robot.head_joint_spec(name)
+    return Joint(
+        name=name,
+        suffix=name,
+        axis=spec.axis,
+        lower=spec.lower_rad,
+        upper=spec.upper_rad,
+        default=spec.default_rad,
+        peak_nm=spec.peak_nm,
+        rated_nm=spec.rated_nm,
+        speed=spec.no_load_rad_s,
+        armature=actuators.rotor_inertia_kg_m2,
+        damping=actuators.damping[name],
+        frictionloss=actuators.frictionloss_nm[name],
+        kp=actuators.kp[name],
+        kd=actuators.kd[name],
+    )
+
+
 def joint_for(robot: RobotParams, actuators: ActuatorSim, name: str) -> Joint:
     suffix = name.split("_", 1)[1]
     spec = robot.joint_spec(suffix)

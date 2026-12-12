@@ -12,7 +12,9 @@ Lines that the earlier draft priced for a Raspberry Pi 5 are not in this bill: t
 
 | ID | Item | Qty | Unit | Ext | US source | Alternate | Status | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| ACT-01 | RobStride RS02, impedance, CAN | 12 | $145 | $1,740 | Seeed Studio | Robotopian, AIFITLAB | Listed | 2026-12-12 | One part number for every joint. Same figure as `actuator.price_usd` |
+| ACT-01 | RobStride RS02, impedance, CAN | 12 | $145 | $1,740 | Seeed Studio | Robotopian, AIFITLAB | Listed | 2026-12-12 | One part number for every leg joint. Same figure as `actuator.price_usd`. Not used on the head |
+| ACT-02 | Feetech ST-3215-C018, 12 V serial-bus servo | 4 | — | — | — | — | Not listed | — | Head yaw, pitch, roll, and the torque-limited jaw. Ids 1, 2, 3, and 6 on `head_uart`. 30 kg·cm stall, 55 g. Price not in the sizing note |
+| ACT-03 | Feetech ST-3032-C001, 6 V serial-bus servo | 2 | — | — | — | — | Not listed | — | Left and right ears, ±90°. Ids 4 and 5. 4.5 kg·cm stall, 20 g. Price not in the sizing note |
 
 Actuator subtotal: **$1,740**.
 
@@ -27,8 +29,10 @@ Estimates from the sizing note. The filament line is PA-CF for parts that carry 
 | MECH-03 | Carbon-fiber tube, spine bridge | 1 pair | $50 | $50 | Rock West Composites | — | Estimate | 2026-12-12 | Two tubes, priced as a pair in the sizing note |
 | MECH-04 | Bearings | 1 | $60 | $60 | McMaster-Carr | — | Estimate | 2026-12-12 | Support bearings at the joints |
 | MECH-05 | Knee belt or linkage sets | 4 | — | $140 | SDP/SI | — | Estimate | 2026-12-12 | 1.5:1 remote knee. The sizing note priced four sets at $140. Belt versus linkage is not chosen |
-| MECH-06 | Screws and inserts | 1 | $70 | $70 | McMaster-Carr | — | Estimate | 2026-12-12 | |
-| MECH-07 | Ball feet, TPU tread | 4 | — | $20 | — | — | Estimate | 2026-12-12 | 40 mm ball. The sizing note priced four feet at $20. No ankle |
+| MECH-06 | Screws, heat-set M3/M4 inserts, nylon locknuts | 1 | $70 | $70 | McMaster-Carr | — | Estimate | 2026-12-12 | Locknuts on the dynamic joints. Hex-driver clearance is checked on the fastener approaches |
+| MECH-07 | Ball feet, TPU tread, and replaceable TPU drop bumpers | 4 | — | $20 | — | — | Estimate | 2026-12-12 | 40 mm ball with a high-friction TPU tread. Belly, corner, and nose/chin skids are replaceable TPU. No ankle |
+| MECH-08 | Dorsal gantry tether / carry handle | 1 | — | — | — | — | Not listed | — | Bolted into the structural chassis, not only the plastic shell |
+| MECH-09 | TPU jaw grip pads | 1 | — | — | — | — | Not listed | — | Printed pads on the hinged jaw |
 
 Structure subtotal: **$640** estimate.
 
@@ -38,7 +42,9 @@ Not structure. Not required for bring-up.
 
 | ID | Item | Qty | Unit | Ext | US source | Alternate | Status | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
-| SHL-01 | PETG shells for legs, bridge, and head | 1 set | — | — | — | — | Not listed | — | Bed 250 × 210 × 200 mm. Visor and ear-fins sit on the head shell. The tail is a mount, not a shell actuator. Price was not split out of the old filament bucket |
+| SHL-01 | PETG shells for legs, bridge, and head | 1 set | — | — | — | — | Not listed | — | Bed 250 × 210 × 200 mm, walls 2.5–3 mm, 0.2–0.3 mm shell fit. Visor flanges close the side slivers. The tail is a mount, not a shell actuator. Price was not split out of the old filament bucket |
+| SHL-02 | Recessed LED eye rings or dual small OLED eyes | 1 | — | — | — | — | Not listed | — | Recessed in the head shell. Outside the locomotion action |
+| SHL-03 | Debug-port cover | 1 | — | — | — | — | Not listed | — | External cover over USB-C, Ethernet, and CAN |
 
 ## PWR — pack and distribution
 
@@ -50,7 +56,9 @@ The distribution board is the central motor-power board. CAN does not ride on it
 | PWR-02 | Dual balance charger | 1 | $90 | $90 | Hobby charger vendor | — | Estimate | 2026-12-12 | Packs are charged outside the robot |
 | PWR-03 | Anti-spark main switch, 60 V class | 1 | $40 | $40 | Flipsky Antispark Switch Pro | Sealed contactor | Listed | 2026-12-12 | Note's range was $33 to $40 |
 | PWR-04 | Fuses and holders, at least 58 V DC | 1 | $40 | $40 | DigiKey | Mouser | Estimate | 2026-12-12 | 50 A main, 30 A per hip-module branch. Part numbers not chosen. 32 V automotive fuses are not acceptable |
-| PWR-05 | E-stop button and wireless dead-man relay | 1 | $42 | $42 | — | — | Estimate | 2026-12-12 | Hardware e-stop. Part not chosen |
+| PWR-05 | Guarded latched E-stop, rear/top | 1 | $42 | $42 | — | — | Estimate | 2026-12-12 | Physically cuts the motor bus. Jetson and logic stay up. The latched state is in every hardware sample. Part not chosen |
+| PWR-12 | Panel-mount charge and shore-power port | 1 | — | — | — | — | Not listed | — | Rear/side torso. Packs are still balance-charged outside the robot |
+| PWR-13 | Motor-bus cooling fan and mount | 1 | — | — | — | — | Not listed | — | Dedicated Jetson and distribution-board intake and exhaust |
 | PWR-06 | Wire and connectors | 1 | $50 | $50 | — | — | Estimate | 2026-12-12 | 10 AWG pack, 12 AWG hip branches, 16 AWG to each leg, then a separate power pair per actuator. XT90-S |
 | PWR-07 | Bus capacitors and TVS clamp | 1 | $15 | $15 | DigiKey | Mouser | Estimate | 2026-12-12 | On the switched motor bus |
 | PWR-08 | Central power distribution board | 1 | $25 | $25 | — | — | Estimate | 2026-12-12 | Motor power only, star topology |
@@ -65,8 +73,8 @@ Power subtotal of priced lines: **$414.98**. PWR-11 has no price.
 | ID | Item | Qty | Unit | Ext | US source | Alternate | Status | Date | Notes |
 |---|---|---|---|---|---|---|---|---|---|
 | CPU-01 | Jetson Orin Nano Super developer kit | 1 | $399 | $399 | NVIDIA listing cited in the sizing note | — | Listed | 2026-12-12 | Locomotion host. Not a Pi 5 |
-| CPU-02 | LSM6DSV16X breakout, SPI | 1 | $24.54 | $24.54 | SparkFun | — | Listed | 2026-12-12 | Primary IMU, front hip centerline |
-| CPU-03 | USB audio board and small speaker | 1 | $35 | $35 | — | — | Estimate | 2026-12-12 | Outside the locomotion policy. Part not chosen |
+| CPU-02 | LSM6DSV16X breakout, SPI | 1 | $24.54 | $24.54 | SparkFun | — | Listed | 2026-12-12 | Primary IMU on a rigid mount near the torso center of mass, away from motor phase wires and the buck converters. The BNO085 footprint stays a cross-check |
+| CPU-03 | 40 mm 3–5 W speaker, small amplifier, and compact USB microphone | 1 | $35 | $35 | — | — | Estimate | 2026-12-12 | Outside the locomotion policy. Speaker sits in a grille cavity. The microphone is recessed, with an acoustic port and a vibration isolator. Exact amplifier and microphone boards are not chosen |
 | CPU-04 | Bluetooth gamepad | 1 | $40 | $40 | — | — | Estimate | 2026-12-12 | Teleop and soft stop |
 | CPU-05 | Orbbec depth camera | 1 | — | — | — | — | Not listed | — | Front visor. Outside the policy. Model not frozen |
 | CPU-06 | SocketCAN interface | 2 | — | — | — | — | Not listed | — | One for `can0`, one for `can1`. Part not frozen. A Pi CAN HAT is not the baseline |
@@ -83,7 +91,7 @@ Computer subtotal of priced lines: **$498.54**. CPU-05 and CPU-06 have no price.
 | CPU, excluding the camera and the CAN interfaces | $498.54 |
 | **Priced subtotal** | **$3,293.52** |
 
-That subtotal is not a core-build cost. It does not include the PETG shells, the Orbbec, the two SocketCAN interfaces, or the Jetson logic supply. Contingency is not applied until those lines have prices. The earlier note's about-$3,200 core and about-$3,670 with contingency were for the Pi-based draft and are not this bill.
+That subtotal is not a core-build cost. It does not include the PETG shells, the Orbbec, the two SocketCAN interfaces, the Jetson logic supply, the head-bus servos, the gantry loop, or the charge port. Contingency is not applied until those lines have prices. The earlier note's about-$3,200 core and about-$3,670 with contingency were for the Pi-based draft and are not this bill.
 
 ## Optional
 

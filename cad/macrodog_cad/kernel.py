@@ -62,8 +62,12 @@ def combine_inertias(items: list[tuple[float, tuple[float, float, float], list[l
     return mass, (com[0], com[1], com[2]), total
 
 
-def positive_definite(inertia: list[list[float]], tol: float = 1.0e-12) -> bool:
-    """Sylvester's criterion for a symmetric 3×3 matrix."""
+def positive_definite(inertia: list[list[float]], tol: float = 1.0e-9) -> bool:
+    """Sylvester's criterion, scaled to the diagonal so a small link still counts.
+
+    A 50 g servo has principal moments near 1e-5 kg·m², so the determinant is
+    near 1e-15. An absolute cutoff of 1e-12 would reject that real inertia.
+    """
 
     a = inertia[0][0]
     b = inertia[1][1]
@@ -77,7 +81,8 @@ def positive_definite(inertia: list[list[float]], tol: float = 1.0e-12) -> bool:
         - d * (d * c - e * f)
         + e * (d * f - b * e)
     )
-    return a > tol and minor2 > tol and det > tol
+    scale = max(abs(a), abs(b), abs(c))
+    return a > tol * scale and minor2 > tol * scale * scale and det > tol * scale ** 3
 
 
 def triangle_inequality(inertia: list[list[float]], tol: float = 1.0e-9) -> bool:

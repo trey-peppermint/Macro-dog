@@ -166,6 +166,14 @@ class ControlApp:
         self.calibrator = Calibrator(self.robot.joint_names)
         self.gait_clock = GaitClock(self.safety)
         self.last_action = np.zeros(self.action_layout.size, dtype=float)
+        n_head = len(self.robot.head_joint_names)
+        self.head_position = np.zeros(n_head, dtype=float)
+        self.head_velocity = np.zeros(n_head, dtype=float)
+        self.head_target = np.array(
+            [self.robot.head_joint_spec(name).default_rad for name in self.robot.head_joint_names],
+            dtype=float,
+        )
+        self.head_default = tuple(self.head_target.tolist())
         self.last_command = zeros_command(self.action_layout.size, enabled=False)
         self.last_observation = np.zeros(self.observation_layout.size, dtype=float)
         self.fault_reasons: tuple[str, ...] = ()
@@ -349,6 +357,10 @@ class ControlApp:
             joint_velocity=joint.velocity,
             last_action=self.last_action,
             default_position=self.robot.default_position_rad,
+            head_position=self._head_position(),
+            head_velocity=self._head_velocity(),
+            head_target=self.head_target,
+            head_default=self.head_default,
         )
         observation = np.array(build_observation(terms, self.observation_layout), dtype=float)
         action = self.last_action.copy()
@@ -420,7 +432,12 @@ class ControlApp:
             events.append(Event.REQUEST_CALIBRATE)
         if command.request_stand and not self._previous_buttons.request_stand:
             events.append(Event.REQUEST_STAND)
-        if command.request_walk and not self._previous_buttons.request_walk:
+        # Hardware does not start walking until a contract-matching policy is loaded.
+        if (
+            command.request_walk
+            and not self._previous_buttons.request_walk
+            and not (self.mode == "hw" and self.policy is None)
+        ):
             events.append(Event.REQUEST_WALK)
         if command.request_sit and not self._previous_buttons.request_sit:
             events.append(Event.REQUEST_SIT)
@@ -451,6 +468,17 @@ class ControlApp:
             self._pending_sit = False
             self.memory.sit_latched = False
 
+    def _head_position(self) -> np.ndarray:
+        plant = self.sim
+        if plant is not None and hasattr(plant, "read_head"):
+            position, velocity = plant.read_head()
+            self.head_position = position
+            self.head_velocity = velocity
+        return self.head_position
+
+    def _head_velocity(self) -> np.ndarray:
+        return self.head_velocity
+
     def _log(
         self,
         now_s: float,
@@ -477,6 +505,7 @@ class ControlApp:
             gravity=imu.projected_gravity,
             voltage=power.pack_voltage_v,
             current=power.pack_current_a,
+            estop_latched=power.estop_latched,
         )
         self.logger.push(record, int(now_s * 1_000_000_000))
 

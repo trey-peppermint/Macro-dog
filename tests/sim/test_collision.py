@@ -34,6 +34,27 @@ def _gains(description, names):
     return kp, kd, peak, speed
 
 
+def _holds(model, description, robot):
+    leg_act = np.array(
+        [
+            mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, name)
+            for name in robot.joint_names
+        ]
+    )
+    head_act = np.array(
+        [
+            mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, name)
+            for name in robot.head_joint_names
+        ]
+    )
+    hq, hv = _addresses(model, robot.head_joint_names)
+    hkp, hkd, hpeak, hspeed = _gains(description, robot.head_joint_names)
+    htarget = np.array(
+        [robot.head_joint_spec(name).default_rad for name in robot.head_joint_names]
+    )
+    return leg_act, head_act, hq, hv, hkp, hkd, hpeak, hspeed, htarget
+
+
 def _floor_geoms(model, data):
     names = set()
     for index in range(data.ncon):
@@ -55,9 +76,15 @@ def test_home_contacts_are_the_four_feet():
     qadr, vadr = _addresses(model, robot.joint_names)
     kp, kd, peak, speed = _gains(description, robot.joint_names)
     target = np.array(robot.default_position_rad)
+    leg_act, head_act, hq, hv, hkp, hkd, hpeak, hspeed, htarget = _holds(
+        model, description, robot
+    )
     for _ in range(200):
-        data.ctrl[:] = impedance_torque(
+        data.ctrl[leg_act] = impedance_torque(
             data.qpos[qadr], data.qvel[vadr], target, kp, kd, peak, speed
+        )
+        data.ctrl[head_act] = impedance_torque(
+            data.qpos[hq], data.qvel[hv], htarget, hkp, hkd, hpeak, hspeed
         )
         mujoco.mj_step(model, data)
     touching = _floor_geoms(model, data)
@@ -74,9 +101,15 @@ def test_lying_body_contacts_the_ground():
     qadr, vadr = _addresses(model, robot.joint_names)
     kp, kd, peak, speed = _gains(description, robot.joint_names)
     target = data.qpos[qadr].copy()
+    leg_act, head_act, hq, hv, hkp, hkd, hpeak, hspeed, htarget = _holds(
+        model, description, robot
+    )
     for _ in range(300):
-        data.ctrl[:] = impedance_torque(
+        data.ctrl[leg_act] = impedance_torque(
             data.qpos[qadr], data.qvel[vadr], target, kp, kd, peak, speed
+        )
+        data.ctrl[head_act] = impedance_torque(
+            data.qpos[hq], data.qvel[hv], htarget, hkp, hkd, hpeak, hspeed
         )
         mujoco.mj_step(model, data)
     assert np.isfinite(data.qpos).all()

@@ -34,6 +34,44 @@ def _hold(seconds: float, target_offset: np.ndarray | None = None):
     target = np.array(robot.default_position_rad)
     if target_offset is not None:
         target = target + target_offset
+    leg_act = np.array(
+        [
+            mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, name)
+            for name in robot.joint_names
+        ]
+    )
+    head_act = np.array(
+        [
+            mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, name)
+            for name in robot.head_joint_names
+        ]
+    )
+    hq = np.array(
+        [
+            model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, name)]
+            for name in robot.head_joint_names
+        ]
+    )
+    hv = np.array(
+        [
+            model.jnt_dofadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, name)]
+            for name in robot.head_joint_names
+        ]
+    )
+    hkp = np.zeros(len(robot.head_joint_names))
+    hkd = np.zeros(len(robot.head_joint_names))
+    hpeak = np.zeros(len(robot.head_joint_names))
+    hspeed = np.zeros(len(robot.head_joint_names))
+    for index, name in enumerate(robot.head_joint_names):
+        for body in description.bodies.values():
+            if body.joint is not None and body.joint.name == name:
+                hkp[index] = body.joint.kp
+                hkd[index] = body.joint.kd
+                hpeak[index] = body.joint.peak_nm
+                hspeed[index] = body.joint.speed
+    htarget = np.array(
+        [robot.head_joint_spec(name).default_rad for name in robot.head_joint_names]
+    )
     before = sum(
         int(data.warning[index].number) for index in range(mujoco.mjtWarning.mjNWARNING)
     )
@@ -49,7 +87,10 @@ def _hold(seconds: float, target_offset: np.ndarray | None = None):
         )
         assert np.all(tau <= allowed + 1e-6)
         assert np.all(tau >= allowed_neg - 1e-6)
-        data.ctrl[:] = tau
+        data.ctrl[leg_act] = tau
+        data.ctrl[head_act] = impedance_torque(
+            data.qpos[hq], data.qvel[hv], htarget, hkp, hkd, hpeak, hspeed
+        )
         mujoco.mj_step(model, data)
         assert np.isfinite(data.qpos).all()
         if data.ncon:

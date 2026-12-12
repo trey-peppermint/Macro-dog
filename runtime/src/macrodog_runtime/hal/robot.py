@@ -226,6 +226,24 @@ class SimPlant:
             self.qpos_adr.append(int(self.model.jnt_qposadr[joint_id]))
             self.dof_adr.append(int(self.model.jnt_dofadr[joint_id]))
         self._enabled = False
+        self.head_qpos = []
+        self.head_dof = []
+        head_ids = [
+            int(mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, name))
+            for name in robot.head_joint_names
+        ]
+        if head_ids and all(joint_id >= 0 for joint_id in head_ids):
+            for joint_id in head_ids:
+                self.head_qpos.append(int(self.model.jnt_qposadr[joint_id]))
+                self.head_dof.append(int(self.model.jnt_dofadr[joint_id]))
+        elif any(joint_id >= 0 for joint_id in head_ids):
+            raise RuntimeError("sim model has only part of the head bus")
+        self.head_target = np.array(
+            [robot.head_joint_spec(name).default_rad for name in robot.head_joint_names],
+            dtype=float,
+        )
+        self.head_kp = 8.0
+        self.head_kd = 0.4
         self.set_pose(np.array(robot.default_position_rad, dtype=float))
 
     def set_pose(self, position: np.ndarray) -> None:
@@ -235,6 +253,14 @@ class SimPlant:
 
     def scan(self) -> dict[str, list[int]]:
         return {"sim": self.joint_ids}
+
+    def read_head(self) -> tuple[np.ndarray, np.ndarray]:
+        if not self.head_qpos:
+            zeros = np.zeros(self.head_target.shape[0], dtype=float)
+            return zeros, zeros.copy()
+        position = np.array([self.data.qpos[adr] for adr in self.head_qpos], dtype=float)
+        velocity = np.array([self.data.qvel[adr] for adr in self.head_dof], dtype=float)
+        return position, velocity
 
     def read_joints(self, now_s: float) -> JointState:
         self.mj.mj_forward(self.model, self.data)
@@ -278,4 +304,10 @@ class SimPlant:
                         + command.torque_ff[index]
                     )
                     self.data.qfrc_applied[dof] = tau
+            for index, dof in enumerate(self.head_dof):
+                position = self.data.qpos[self.head_qpos[index]]
+                velocity = self.data.qvel[dof]
+                self.data.qfrc_applied[dof] = (
+                    self.head_kp * (self.head_target[index] - position) - self.head_kd * velocity
+                )
             self.mj.mj_step(self.model, self.data)

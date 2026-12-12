@@ -27,7 +27,7 @@ class Peripheral(Protocol):
 
 
 class BodyStub:
-    """Head, ear-fins, and tail are mounts. v1 does not actuate them."""
+    """Tail stays a mount. The head bus is actuated outside the locomotion action."""
 
     def __init__(self, name: str) -> None:
         self.name = name

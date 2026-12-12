@@ -44,6 +44,7 @@ def build_manifest(model: RobotModel) -> dict[str, Any]:
             {
                 "name": link.name,
                 "inertial": {
+                    "source": "cad",
                     "mass_kg": _num(link.mass_kg),
                     "com_m": _vec(link.com_m),
                     "inertia_kg_m2": _inertia(link.inertia),
@@ -74,13 +75,17 @@ def build_manifest(model: RobotModel) -> dict[str, Any]:
             "policy": joint.policy,
         }
         if joint.joint_type == "revolute":
+            if joint.policy:
+                actuator = robot.actuator.part
+            else:
+                actuator = robot.head_joint_spec(joint.name).part
             record.update(
                 {
                     "axis": _vec(joint.axis or ()),
                     "range_rad": [_num(joint.lower_rad or 0.0), _num(joint.upper_rad or 0.0)],
                     "default_rad": _num(joint.default_rad or 0.0),
                     "drive_ratio": _num(joint.drive_ratio or 1.0),
-                    "actuator": robot.actuator.part,
+                    "actuator": actuator,
                     "can_bus": joint.can_bus,
                     "can_id": joint.can_id,
                 }
@@ -165,8 +170,16 @@ def _collision(robot, link: str) -> list[dict[str, Any]]:
                 "origin_xyz_m": [_num(-robot.hip_spacing_m / 2.0), 0.0, 0.02],
             }
         ]
+    if link in {"head_yaw_link", "head_pitch_link", "head_roll_link"}:
+        return [{"type": "box", "size_m": [0.05, 0.03, 0.04], "origin_xyz_m": [0.0, 0.0, 0.0]}]
     if link == "head":
-        return [{"type": "box", "size_m": [0.13, 0.12, 0.10], "origin_xyz_m": [0.06, 0.0, 0.0]}]
+        return [{"type": "box", "size_m": [0.05, 0.09, 0.06], "origin_xyz_m": [0.12, 0.0, 0.0]}]
+    if link == "jaw":
+        # Beam and pad, authored in the hinge frame. The pad centre is at x = 80 mm.
+        return [{"type": "box", "size_m": [0.088, 0.016, 0.008], "origin_xyz_m": [0.044, 0.0, 0.0]}]
+    if link in {"ear_left", "ear_right"}:
+        sign = 1.0 if link.endswith("left") else -1.0
+        return [{"type": "box", "size_m": [0.028, 0.026, 0.056], "origin_xyz_m": [0.0, _num(sign * 0.011), 0.026]}]
     if link.endswith("_thigh"):
         return [
             {

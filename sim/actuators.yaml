@@ -12,18 +12,42 @@ kp:
   hip_abduction: 40.0
   hip_pitch: 60.0
   knee: 60.0
+  head_yaw: 8.0
+  head_pitch: 8.0
+  head_roll: 8.0
+  ear_left: 2.0
+  ear_right: 2.0
+  jaw: 4.0
 
 kd:
   hip_abduction: 2.0
   hip_pitch: 2.5
   knee: 2.5
+  head_yaw: 0.4
+  head_pitch: 0.4
+  head_roll: 0.4
+  ear_left: 0.1
+  ear_right: 0.1
+  jaw: 0.2
 
 frictionloss_nm:
   hip_abduction: 0.2
   hip_pitch: 0.2
   knee: 0.3
+  head_yaw: 0.05
+  head_pitch: 0.05
+  head_roll: 0.05
+  ear_left: 0.02
+  ear_right: 0.02
+  jaw: 0.03
 
 damping:
   hip_abduction: 0.1
   hip_pitch: 0.1
   knee: 0.15
+  head_yaw: 0.05
+  head_pitch: 0.05
+  head_roll: 0.05
+  ear_left: 0.02
+  ear_right: 0.02
+  jaw: 0.03
