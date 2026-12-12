@@ -17,9 +17,18 @@ from macrodog_contract import (
     observation_layout_for,
 )
 
-from macrodog_runtime.config import ConfigError, default_config_dir, load_hardware, load_safety
+from macrodog_runtime.config import (
+    ConfigError,
+    default_config_dir,
+    load_hardware,
+    load_safety,
+)
 from macrodog_runtime.control.command import GaitClock, decode_action
-from macrodog_runtime.control.safety import filter_command, joint_torque_caps, soft_limits
+from macrodog_runtime.control.safety import (
+    filter_command,
+    joint_torque_caps,
+    soft_limits,
+)
 from macrodog_runtime.control.state_machine import Event, State, transition
 from macrodog_runtime.hal.joint_map import JointMap
 from macrodog_runtime.hal.types import JointCommand, JointState, zeros_command
@@ -70,7 +79,13 @@ def test_loaded_contract_is_version_1() -> None:
     assert rear == [31, 32, 33, 41, 42, 43]
     assert robot.pdb.motor_power_topology == "central_star"
     assert robot.knee_ratio == 1.5
-    assert set(robot.policy.outside_policy) == {"head", "visor", "ear_fins", "tail", "camera"}
+    assert set(robot.policy.outside_policy) == {
+        "head",
+        "visor",
+        "ear_fins",
+        "tail",
+        "camera",
+    }
 
 
 def test_decoder_does_not_apply_the_knee_ratio() -> None:
@@ -82,7 +97,9 @@ def test_decoder_does_not_apply_the_knee_ratio() -> None:
     raw[knee] = 1.0
     raw[hip] = 1.0
     lower, upper = soft_limits(robot, 0.05)
-    targets = decode_action(np.array(raw), robot, action, lower_rad=lower, upper_rad=upper, clip=1.0)
+    targets = decode_action(
+        np.array(raw), robot, action, lower_rad=lower, upper_rad=upper, clip=1.0
+    )
     direct = joint_position_targets(
         raw,
         default_rad=robot.default_position_rad,
@@ -93,7 +110,9 @@ def test_decoder_does_not_apply_the_knee_ratio() -> None:
     )
     assert targets == direct
     assert targets[knee] == pytest.approx(robot.default_position_rad[knee] + 0.25)
-    assert targets[knee] != pytest.approx((robot.default_position_rad[knee] + 0.25) / 1.5)
+    assert targets[knee] != pytest.approx(
+        (robot.default_position_rad[knee] + 0.25) / 1.5
+    )
     hardware = load_hardware(default_config_dir() / "hardware.toml")
     joint_map = JointMap(robot, hardware)
     command = JointCommand(
@@ -161,10 +180,16 @@ def test_safety_filter_rejects_non_finite_actions() -> None:
     for _ in range(200):
         action = rng.normal(size=12)
         if rng.random() < 0.15:
-            action[int(rng.integers(0, 12))] = rng.choice([np.nan, np.inf, -np.inf, 1.0e6])
-        command = _command_from_action(app, action, measured, safety.action_clip, safety.action_sanity_abs)
+            action[int(rng.integers(0, 12))] = rng.choice(
+                [np.nan, np.inf, -np.inf, 1.0e6]
+            )
+        command = _command_from_action(
+            app, action, measured, safety.action_clip, safety.action_sanity_abs
+        )
         filtered = filter_command(
-            "impedance" if np.all(np.isfinite(action)) and float(np.max(np.abs(action))) <= 10.0 else "damp",
+            "impedance"
+            if np.all(np.isfinite(action)) and float(np.max(np.abs(action))) <= 10.0
+            else "damp",
             measured,
             command,
             measured.position.copy(),
@@ -209,11 +234,23 @@ def test_observation_hook_rejects_camera_terms() -> None:
 def _measured(position: tuple[float, ...]) -> JointState:
     values = np.array(position, dtype=float)
     zeros = np.zeros(values.shape[0])
-    return JointState(values, zeros.copy(), zeros.copy(), np.full(values.shape[0], 25.0), zeros.copy(), zeros.copy())
+    return JointState(
+        values,
+        zeros.copy(),
+        zeros.copy(),
+        np.full(values.shape[0], 25.0),
+        zeros.copy(),
+        zeros.copy(),
+    )
 
 
-def _command_from_action(app, action, measured, clip: float, sanity: float) -> JointCommand:
-    if not np.all(np.isfinite(action)) or float(np.nanmax(np.abs(np.where(np.isfinite(action), action, 0.0)))) > sanity:
+def _command_from_action(
+    app, action, measured, clip: float, sanity: float
+) -> JointCommand:
+    if (
+        not np.all(np.isfinite(action))
+        or float(np.nanmax(np.abs(np.where(np.isfinite(action), action, 0.0)))) > sanity
+    ):
         return zeros_command(app.action_layout.size, enabled=False)
     if not np.all(np.isfinite(action)):
         return zeros_command(app.action_layout.size, enabled=False)
@@ -226,4 +263,6 @@ def _command_from_action(app, action, measured, clip: float, sanity: float) -> J
         clip=clip,
     )
     position = np.array(targets)
-    return JointCommand(position, np.zeros(12), np.full(12, 40.0), np.full(12, 1.5), np.zeros(12), True)
+    return JointCommand(
+        position, np.zeros(12), np.full(12, 40.0), np.full(12, 1.5), np.zeros(12), True
+    )

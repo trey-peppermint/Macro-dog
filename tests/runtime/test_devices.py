@@ -19,7 +19,11 @@ from macrodog_runtime.hal.buses.robstride import (
     unpack_frame,
 )
 from macrodog_runtime.hal.buses.socketcan import SocketCANPort
-from macrodog_runtime.hal.imus.bno085 import parse_game_rotation, parse_shtp, shtp_packet
+from macrodog_runtime.hal.imus.bno085 import (
+    parse_game_rotation,
+    parse_shtp,
+    shtp_packet,
+)
 from macrodog_runtime.hal.imus.fusion import (
     gravity_from_specific_force,
     gravity_from_tilt,
@@ -33,7 +37,11 @@ from macrodog_runtime.peripherals.base import BodyStub
 from macrodog_runtime.peripherals.camera import DepthFrame, OrbbecVisorCapture
 from macrodog_runtime.teleop.gamepad import BTN_NORTH, BTN_TR, command_from_axes
 from macrodog_runtime.teleop.keyboard import command_from_key
-from macrodog_runtime.teleop.messages import OperatorCommand, pack_command, unpack_command
+from macrodog_runtime.teleop.messages import (
+    OperatorCommand,
+    pack_command,
+    unpack_command,
+)
 
 
 def test_motion_frame_matches_the_zero_command_literal() -> None:
@@ -75,7 +83,9 @@ def test_socketcan_port_uses_extended_frames() -> None:
     can_id, payload = unpack_frame(fake.sent[0])
     assert can_id == 0x0180000B
     assert payload == bytes.fromhex("8000800000000000")
-    fake.inbox.append(pack_frame(feedback_can_id(11), bytes.fromhex("80008000800000fa")))
+    fake.inbox.append(
+        pack_frame(feedback_can_id(11), bytes.fromhex("80008000800000fa"))
+    )
     frames = port.drain()
     assert frames[0][0] == feedback_can_id(11)
 
@@ -126,7 +136,9 @@ def test_imu_tilt_and_bno_crosscheck() -> None:
     roll, pitch = tilt_angles(gravity)
     assert roll == pytest.approx(math.radians(60), abs=1e-6)
     assert pitch == pytest.approx(0.0, abs=1e-6)
-    assert gravity_from_specific_force(np.array([0.0, 0.0, 9.81]))[2] == pytest.approx(-1.0)
+    assert gravity_from_specific_force(np.array([0.0, 0.0, 9.81]))[2] == pytest.approx(
+        -1.0
+    )
     yaw = np.array([0.0, 0.0, 1.0])
     turned = rotate(np.array([0.0, 0.0, 0.0, 1.0]), np.array([1.0, 0.0, 0.0]))
     assert turned[0] == pytest.approx(-1.0, abs=1e-6)
@@ -140,7 +152,9 @@ def test_imu_tilt_and_bno_crosscheck() -> None:
     packet = shtp_packet(3, bytes(payload))
     channel, body = parse_shtp(packet)
     assert channel == 3
-    assert quat_angle(quat, np.array([0.0, 0.0, 0.0, 1.0])) == pytest.approx(math.pi, abs=1e-3)
+    assert quat_angle(quat, np.array([0.0, 0.0, 0.0, 1.0])) == pytest.approx(
+        math.pi, abs=1e-3
+    )
 
 
 def test_pdb_decoder_is_one_pack_reading() -> None:
@@ -152,7 +166,9 @@ def test_pdb_decoder_is_one_pack_reading() -> None:
 
 
 def test_gamepad_keyboard_and_datagram() -> None:
-    command = command_from_axes(left_x=0.0, left_y=-1.0, right_x=0.5, buttons={BTN_NORTH, BTN_TR})
+    command = command_from_axes(
+        left_x=0.0, left_y=-1.0, right_x=0.5, buttons={BTN_NORTH, BTN_TR}
+    )
     assert command.vx == pytest.approx(1.0)
     assert command.yaw == pytest.approx(0.5)
     assert command.request_walk is True

@@ -20,7 +20,13 @@ from macrodog_runtime.hal.buses.robstride import (
 from macrodog_runtime.hal.buses.socketcan import SocketCANPort
 from macrodog_runtime.hal.imus.mock import MockImu, MockPower
 from macrodog_runtime.hal.joint_map import JointMap
-from macrodog_runtime.hal.types import ActuatorCommand, ActuatorState, ImuSample, JointCommand, JointState, PowerSample
+from macrodog_runtime.hal.types import (
+    ActuatorCommand,
+    ActuatorState,
+    ImuSample,
+    JointCommand,
+    JointState,
+)
 
 
 class HardwareRobot:

@@ -36,7 +36,9 @@ def test_boot_stand_walk_estop() -> None:
     assert app.last_command.enabled is True
     loop.run(110)
     assert app.state is State.STAND
-    error = np.max(np.abs(app._read_joint(app.clock.monotonic()).position - app._default))
+    error = np.max(
+        np.abs(app._read_joint(app.clock.monotonic()).position - app._default)
+    )
     assert error < 0.08
     app.submit(walk=True)
     loop.run(1)
@@ -82,14 +84,34 @@ def test_recover_is_a_damped_sink_without_a_second_policy() -> None:
 
 def test_each_cutoff_has_a_safe_response() -> None:
     cases = [
-        ("tilt", lambda app: setattr(app.plant.imu, "roll", math.radians(70)), State.RECOVER),
+        (
+            "tilt",
+            lambda app: setattr(app.plant.imu, "roll", math.radians(70)),
+            State.RECOVER,
+        ),
         ("imu", lambda app: setattr(app.plant.imu, "stale_s", 0.05), State.FAULT),
         ("actuator", _stale_actuators, State.FAULT),
         ("temperature", lambda app: app.plant.set_temperature(110.0), State.FAULT),
-        ("undervoltage", lambda app: setattr(app.plant.power, "voltage", 39.0), State.FAULT),
-        ("pack_current", lambda app: setattr(app.plant.power, "current", 50.0), State.FAULT),
-        ("joint_limit", lambda app: app.plant.set_joint_position("fl_knee", 0.0), State.FAULT),
-        ("joint_speed", lambda app: app.plant.set_joint_velocity("fl_hip_pitch", 50.0), State.FAULT),
+        (
+            "undervoltage",
+            lambda app: setattr(app.plant.power, "voltage", 39.0),
+            State.FAULT,
+        ),
+        (
+            "pack_current",
+            lambda app: setattr(app.plant.power, "current", 50.0),
+            State.FAULT,
+        ),
+        (
+            "joint_limit",
+            lambda app: app.plant.set_joint_position("fl_knee", 0.0),
+            State.FAULT,
+        ),
+        (
+            "joint_speed",
+            lambda app: app.plant.set_joint_velocity("fl_hip_pitch", 50.0),
+            State.FAULT,
+        ),
         ("watchdog", lambda app: app.clock.advance(1.0), State.FAULT),
         ("policy", _nan_policy, State.FAULT),
     ]

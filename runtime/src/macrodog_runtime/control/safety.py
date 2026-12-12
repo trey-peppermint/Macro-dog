@@ -17,7 +17,13 @@ from macrodog_contract import RobotParams
 from macrodog_runtime.config import SafetyConfig
 from macrodog_runtime.control.state_machine import Event, State
 from macrodog_runtime.hal.imus.fusion import tilt_angles
-from macrodog_runtime.hal.types import ImuSample, JointCommand, JointState, PowerSample, zeros_command
+from macrodog_runtime.hal.types import (
+    ImuSample,
+    JointCommand,
+    JointState,
+    PowerSample,
+    zeros_command,
+)
 
 
 @dataclass

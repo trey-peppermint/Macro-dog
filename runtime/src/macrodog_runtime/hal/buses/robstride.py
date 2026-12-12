@@ -45,7 +45,7 @@ def float_to_uint(value: float, low: float, high: float, bits: int = 16) -> int:
     span = high - low
     clamped = min(high, max(low, value))
     raw = (clamped - low) * ((1 << bits) - 1) / span
-    return int(math.floor(raw + 0.5))
+    return math.floor(raw + 0.5)
 
 
 def uint_to_float(raw: int, low: float, high: float, bits: int = 16) -> float:

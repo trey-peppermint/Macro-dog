@@ -43,6 +43,6 @@ def _percentile(sorted_values: np.ndarray, percent: float) -> float:
     if sorted_values.size == 1:
         return float(sorted_values[0])
     position = (percent / 100.0) * (sorted_values.size - 1)
-    index = int(round(position))
+    index = round(position)
     index = min(sorted_values.size - 1, max(0, index))
     return float(sorted_values[index])

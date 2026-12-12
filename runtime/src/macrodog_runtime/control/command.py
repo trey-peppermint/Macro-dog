@@ -21,7 +21,7 @@ from macrodog_contract import (
 )
 
 from macrodog_runtime.config import SafetyConfig
-from macrodog_runtime.hal.types import JointCommand, JointState
+from macrodog_runtime.hal.types import JointCommand
 
 
 class GaitClock:

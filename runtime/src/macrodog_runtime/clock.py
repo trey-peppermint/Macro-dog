@@ -41,8 +41,7 @@ class VirtualClock:
         self.now += dt_s
 
     def sleep_until(self, deadline_s: float) -> None:
-        if self.now < deadline_s:
-            self.now = deadline_s
+        self.now = max(self.now, deadline_s)
         extra = self.pending_stall + self.stall_s
         self.pending_stall = 0.0
         self.now += extra

@@ -35,7 +35,7 @@ class JointMap:
         unknown = sorted(set(hardware.signs) - set(robot.joint_names))
         if unknown:
             raise ConfigError(f"hardware.toml sign for unknown joint {unknown}")
-        missing_bus = sorted(set(binding.bus for binding in robot.bindings) - set(hardware.can_interface))
+        missing_bus = sorted({binding.bus for binding in robot.bindings} - set(hardware.can_interface))
         if missing_bus:
             raise ConfigError(f"hardware.toml is missing a socketcan interface for {missing_bus}")
         wires: list[JointWire] = []

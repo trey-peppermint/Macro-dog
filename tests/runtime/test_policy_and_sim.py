@@ -15,7 +15,11 @@ from macrodog_contract import load_robot
 from macrodog_runtime.app import ControlApp
 from macrodog_runtime.control.state_machine import State
 from macrodog_runtime.loop import Loop
-from macrodog_runtime.policy.onnx_policy import PolicyRejected, expected_contract, load_policy
+from macrodog_runtime.policy.onnx_policy import (
+    PolicyRejected,
+    expected_contract,
+    load_policy,
+)
 from macrodog_runtime.telemetry.schema import pack_tick, unpack_tick
 from macrodog_runtime.tools.jitter_bench import evaluate_jitter
 from macrodog_runtime.tools.replay import replay
@@ -50,11 +54,14 @@ def test_tick_record_roundtrip() -> None:
 
 
 def test_matching_policy_loads_and_a_mismatch_is_refused(tmp_path: Path) -> None:
+    pytest.importorskip("onnx")
     app = make_app()
     contract = expected_contract(app.robot, app.observation_layout, app.action_layout)
     path = tmp_path / "policy.onnx"
     _write_policy(path, contract)
-    loaded = load_policy(path, app.robot, app.observation_layout, app.action_layout, app.safety)
+    loaded = load_policy(
+        path, app.robot, app.observation_layout, app.action_layout, app.safety
+    )
     assert loaded.infer(np.zeros(53, np.float32)).shape == (12,)
 
     swapped = dict(contract)
@@ -64,27 +71,36 @@ def test_matching_policy_loads_and_a_mismatch_is_refused(tmp_path: Path) -> None
     bad = tmp_path / "swapped.onnx"
     _write_policy(bad, swapped)
     with pytest.raises(PolicyRejected):
-        load_policy(bad, app.robot, app.observation_layout, app.action_layout, app.safety)
+        load_policy(
+            bad, app.robot, app.observation_layout, app.action_layout, app.safety
+        )
 
     missing = tmp_path / "bare.onnx"
     _write_policy(missing, None)
     with pytest.raises(PolicyRejected):
-        load_policy(missing, app.robot, app.observation_layout, app.action_layout, app.safety)
+        load_policy(
+            missing, app.robot, app.observation_layout, app.action_layout, app.safety
+        )
 
     shaped = tmp_path / "shape.onnx"
     _write_policy(shaped, contract, obs_size=52)
     with pytest.raises(PolicyRejected):
-        load_policy(shaped, app.robot, app.observation_layout, app.action_layout, app.safety)
+        load_policy(
+            shaped, app.robot, app.observation_layout, app.action_layout, app.safety
+        )
 
     stale = dict(contract)
     stale["params_sha256"] = "0" * 64
     stale_path = tmp_path / "stale.onnx"
     _write_policy(stale_path, stale)
     with pytest.raises(PolicyRejected):
-        load_policy(stale_path, app.robot, app.observation_layout, app.action_layout, app.safety)
+        load_policy(
+            stale_path, app.robot, app.observation_layout, app.action_layout, app.safety
+        )
 
 
 def test_golden_mismatch_is_refused(tmp_path: Path) -> None:
+    pytest.importorskip("onnx")
     app = make_app()
     contract = expected_contract(app.robot, app.observation_layout, app.action_layout)
     path = tmp_path / "policy.onnx"
@@ -95,7 +111,9 @@ def test_golden_mismatch_is_refused(tmp_path: Path) -> None:
         action=np.ones(12, np.float32),
     )
     with pytest.raises(PolicyRejected):
-        load_policy(path, app.robot, app.observation_layout, app.action_layout, app.safety)
+        load_policy(
+            path, app.robot, app.observation_layout, app.action_layout, app.safety
+        )
 
 
 def test_log_replay_and_jitter_gate(tmp_path: Path) -> None:
@@ -164,12 +182,16 @@ def test_sources_stay_permissive() -> None:
         assert imported.isdisjoint(banned), path
 
 
-def _write_policy(path: Path, contract: dict | None, *, obs_size: int = 53, action_size: int = 12) -> None:
+def _write_policy(
+    path: Path, contract: dict | None, *, obs_size: int = 53, action_size: int = 12
+) -> None:
     import onnx
     from onnx import TensorProto, helper, numpy_helper
 
     inputs = helper.make_tensor_value_info("obs", TensorProto.FLOAT, [1, obs_size])
-    outputs = helper.make_tensor_value_info("action", TensorProto.FLOAT, [1, action_size])
+    outputs = helper.make_tensor_value_info(
+        "action", TensorProto.FLOAT, [1, action_size]
+    )
     weight = numpy_helper.from_array(np.zeros((obs_size, action_size), np.float32), "W")
     node = helper.make_node("MatMul", ["obs", "W"], ["action"])
     graph = helper.make_graph([node], "policy", [inputs], [outputs], [weight])
