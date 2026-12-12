@@ -74,17 +74,36 @@ def install_third_party(package_dirs: list[str]) -> None:
             specs.append(spec)
     if not specs:
         return
-    print("Installing " + ", ".join(specs))
-    subprocess.check_call(
-        [
-            sys.executable,
-            "-m",
-            "pip",
-            "install",
-            "--disable-pip-version-check",
-            *specs,
-        ]
-    )
+    # The default Linux torch wheel pulls Triton. Importing that on a CPU
+    # runner segfaults. These jobs set no GPU, so torch comes from the CPU index.
+    torch_specs = [spec for spec in specs if scan.normalize_package(spec) == "torch"]
+    other_specs = [spec for spec in specs if scan.normalize_package(spec) != "torch"]
+    if other_specs:
+        print("Installing " + ", ".join(other_specs))
+        subprocess.check_call(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "--disable-pip-version-check",
+                *other_specs,
+            ]
+        )
+    if torch_specs:
+        print("Installing " + ", ".join(torch_specs) + " (CPU wheel)")
+        subprocess.check_call(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "install",
+                "--disable-pip-version-check",
+                "--index-url",
+                "https://download.pytorch.org/whl/cpu",
+                *torch_specs,
+            ]
+        )
 
 
 def main(argv: list[str] | None = None) -> int:
