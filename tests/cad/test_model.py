@@ -129,7 +129,9 @@ def test_rear_cowls_sit_on_the_rear_hip(model):
     assert abs(rear.X + spacing) < 40.0
     assert front.Y > 80.0
     assert rear.Y > 80.0
-    overlap = by_name["fl_hip_cowl"].solid.intersect(by_name["haa_actuator_frontl"].solid)
+    overlap = by_name["fl_hip_cowl"].solid.intersect(
+        by_name["haa_actuator_frontl"].solid
+    )
     assert _volume(overlap) < 1.0
 
 

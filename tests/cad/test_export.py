@@ -19,7 +19,18 @@ def test_check_command(model):
 
 
 def test_stl_and_step(model, tmp_path):
-    code = main(["export", "visor", "--format", "stl,step", "--out", str(tmp_path), "--unit", "mm"])
+    code = main(
+        [
+            "export",
+            "visor",
+            "--format",
+            "stl,step",
+            "--out",
+            str(tmp_path),
+            "--unit",
+            "mm",
+        ]
+    )
     assert code == 0
     stl = tmp_path / "visor.stl"
     step = tmp_path / "visor.step"
@@ -27,7 +38,18 @@ def test_stl_and_step(model, tmp_path):
     text = step.read_text(encoding="utf-8", errors="replace")
     assert text.startswith("ISO-10303-21")
     assert "MILLI" in text.upper() or "MM" in text.upper()
-    metre = main(["export", "spine_tube_0", "--format", "stl", "--out", str(tmp_path), "--unit", "m"])
+    metre = main(
+        [
+            "export",
+            "spine_tube_0",
+            "--format",
+            "stl",
+            "--out",
+            str(tmp_path),
+            "--unit",
+            "m",
+        ]
+    )
     assert metre == 0
     assert (tmp_path / "spine_tube_0_m.stl").stat().st_size > 80
     # The tube is a structural part longer than the printer bed, exported in metres.
@@ -53,7 +75,9 @@ def test_manifest_matches_the_model(model):
         assert abs(record["inertial"]["mass_kg"] - link.mass_kg) < 1.0e-6
         breakdown = sum(item["mass_kg"] for item in record["mass_breakdown"])
         assert abs(breakdown - link.mass_kg) < 1.0e-5
-        cosmetic += sum(item["mass_kg"] for item in record["mass_breakdown"] if item["cosmetic"])
+        cosmetic += sum(
+            item["mass_kg"] for item in record["mass_breakdown"] if item["cosmetic"]
+        )
     assert abs(cosmetic - model.shell_mass_kg) < 1.0e-4
 
 
@@ -69,7 +93,9 @@ def test_committed_manifest(model):
     for link in model.links:
         record = by_name[link.name]
         assert abs(record["inertial"]["mass_kg"] - link.mass_kg) < 1.0e-4
-        shell = sum(item["mass_kg"] for item in record["mass_breakdown"] if item["cosmetic"])
+        shell = sum(
+            item["mass_kg"] for item in record["mass_breakdown"] if item["cosmetic"]
+        )
         assert shell <= record["inertial"]["mass_kg"] + 1.0e-6
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 
-from build123d import Box, Color, Cylinder, Ellipse, Plane, Pos, Rot, Sphere, loft
+from build123d import Color, Cylinder, Ellipse, Plane, Pos, Rot, Sphere, loft
 
 
 def paint(shape, rgb: tuple[float, float, float] | None):
