@@ -40,6 +40,20 @@ _SHELL_FIT_MM = 0.25
 # Yaw axis in the hip_front frame. The neck beam fills the old gap ahead of
 # the cowls (they end near x = 64 mm) and stops at this bearing.
 _NECK_XYZ_MM = (78.0, 0.0, 42.0)
+# Fastener and bearing clearance. Cross-link mates use this gap and no more.
+_FIT_MM = 0.25
+# Hinges in the head frame. The neck origin is the yaw bearing, not the mouth.
+# The jaw pad centre is 80 mm forward of this pin, matching lever_m.
+_JAW_HINGE_MM = (100.0, 0.0, -18.0)
+# Ear pins sit on the upper sides of the skull. Blades are authored in that frame.
+_EAR_HINGE_LEFT_MM = (148.0, 36.0, 30.0)
+_EAR_HINGE_RIGHT_MM = (148.0, -36.0, 30.0)
+# Servo centres in the head frame. Pitch sits forward of the neck beam so its
+# sweep misses the bracket. Roll sits ahead of pitch, one x-gap off, and the
+# head shell starts one x-gap ahead of the roll tongue. Roll preserves x.
+_PITCH_SERVO_MM = (16.0, 0.0, 42.0)
+_ROLL_SERVO_MM = (62.0, 0.0, 42.0)
+_YAW_SERVO_MM = (0.0, 27.25, 42.0)
 
 _DENSITY = {
     "aluminum": 2700.0,
@@ -272,15 +286,21 @@ def _joints(robot: RobotParams) -> list[Joint]:
         ("ear_right", "head", "ear_right"),
         ("jaw", "head", "jaw"),
     )
+    hinge_mm = {
+        "jaw": _JAW_HINGE_MM,
+        "ear_left": _EAR_HINGE_LEFT_MM,
+        "ear_right": _EAR_HINGE_RIGHT_MM,
+    }
     for name, parent, child in chain:
         spec = robot.head_joint_spec(name)
+        hinge = hinge_mm.get(name, (0.0, 0.0, 0.0))
         joints.append(
             Joint(
                 name=name,
                 joint_type="revolute",
                 parent=parent,
                 child=child,
-                origin_xyz_m=(0.0, 0.0, 0.0),
+                origin_xyz_m=(hinge[0] / 1000.0, hinge[1] / 1000.0, hinge[2] / 1000.0),
                 axis=spec.axis,
                 lower_rad=spec.lower_rad,
                 upper_rad=spec.upper_rad,
@@ -413,6 +433,21 @@ def _body(robot: RobotParams) -> list[Part]:
             geom.shifted(tube, x=-spacing / 2.0, y=y_tube, z=26.0),
             "carbon_fiber", "tube", "cad", load_bearing=True,
         ))
+    # Lugs bridge each flange to a clamp. The 6 mm clamp bore stays open.
+    half = spacing / 2.0
+    span = (spacing - 140.0) / 2.0
+    for name, face, direction in (
+        ("front", (-half + span + 16.0) - 2.0, -1.0),
+        ("rear", (-half - span - 16.0) + 2.0, 1.0),
+    ):
+        length = 13.75
+        start = face + direction * 0.25
+        center = start + direction * length / 2.0
+        parts.append(_part(
+            f"spine_lug_{name}", link,
+            geom.shifted(Box(length, 4.0, 12.0), x=center, y=14.0, z=26.0),
+            "pa_cf", "fdm", "cad", load_bearing=True, wall_mm=_STRUCT_WALL_MM,
+        ))
 
     parts.extend(_cowls(robot, link, stations))
     parts.extend(_bridge_and_bay(robot, link, spacing))
@@ -421,6 +456,11 @@ def _body(robot: RobotParams) -> list[Part]:
         "tail_mount", link,
         geom.shifted(Box(4.0, 48.0, 36.0), x=-spacing - 78.0, z=28.0),
         "pa_cf", "fdm", "cad", wall_mm=_STRUCT_WALL_MM,
+    ))
+    parts.append(_part(
+        "tail_spar", link,
+        geom.shifted(Box(32.75, 2.5, 8.0), x=-spacing - 61.625, y=16.0, z=28.0),
+        "pa_cf", "fdm", "cad", load_bearing=True, wall_mm=_STRUCT_WALL_MM,
     ))
     return parts
 
@@ -518,6 +558,7 @@ def _bridge_and_bay(robot: RobotParams, link: str, spacing: float) -> list[Part]
     )
     # shell_x stations are absolute x, so the shape is already placed.
     bridge = geom.shifted(bridge, z=64.0)
+    bridge = geom.cut(bridge, _bridge_vents(mid))
     tray = _tray()
     battery = Box(128.0, 82.0, 28.0)
     jetson = Box(103.0, 90.5, 34.8)
@@ -533,14 +574,27 @@ def _bridge_and_bay(robot: RobotParams, link: str, spacing: float) -> list[Part]
         _part("compute", link, geom.shifted(jetson, x=mid + 66.0, z=-11.0),
               "electronics", "purchased", "datasheet",
               mass_override_kg=0.176, appearance="compute"),
-        _part("harness", link, geom.shifted(harness, x=mid, y=72.0, z=18.0),
+        _part("harness", link, geom.shifted(harness, x=mid, y=68.25, z=18.0),
               "copper", "allowance", "estimate",
               mass_override_kg=0.03, appearance="compute"),
-        _part("fasteners", link, geom.shifted(Box(36.0, 24.0, 8.0), x=mid, z=24.0),
+        _part("fasteners", link, geom.shifted(Box(36.0, 24.0, 8.5), x=mid, z=21.5),
               "steel", "allowance", "estimate",
               mass_override_kg=0.03, appearance="steel"),
     ]
     return parts
+
+
+def _bridge_vents(mid: float):
+    """Intake over the fan and exhaust further back along the bay.
+
+    Narrow slots leave a rib between them, so the shell stays one solid.
+    """
+
+    slots = []
+    for x_pos in (mid + 70.0, mid + 55.0, mid + 20.0, mid - 10.0):
+        for y_pos in (-8.0, 0.0, 8.0):
+            slots.append(geom.shifted(Box(8.0, 3.2, 18.0), x=x_pos, y=y_pos, z=80.0))
+    return slots
 
 
 def _tray():
@@ -573,89 +627,165 @@ def _head(robot: RobotParams) -> list[Part]:
     return parts
 
 
-def _servo_box(mass_name: str):
+def _servo_box():
+    """STS3215 case, 45.2 × 24.7 × 35 mm. The long axis is local x."""
+
     return Box(45.2, 24.7, 35.0)
 
 
-def _neck_stages(robot: RobotParams, servo_mass: float) -> list[Part]:
-    """Three coincident axes. Servo bodies are offset so they do not share a volume.
+def _at(shape, x: float = 0.0, y: float = 0.0, z: float = 0.0):
+    return geom.shifted(shape, x=x, y=y, z=z)
 
-    The yaw servo sits above the bearing ring. Pitch is forward of that servo.
-    Roll is to the side. Horns bridge each body back to the shared origin.
+
+def _neck_stages(robot: RobotParams, servo_mass: float) -> list[Part]:
+    """Bolted yaw, pitch, and roll stack. Every cross-link face is a fastener gap.
+
+    Pitch about y preserves y, so the cradle cheeks stay 0.25 mm off the pitch
+    servo through the whole pitch range. Roll about x preserves x, so the
+    tongue stays 0.25 mm off the pitch servo and 0.25 mm off the head shell.
+    The yaw servo is bolted through the cradle cheek, above the neck beam.
     """
 
-    stages = (
-        ("head_yaw_link", "head_yaw_servo", "head_yaw_horn", (-18.0, 0.0, 30.0), (-8.0, 0.0, 12.0)),
-        ("head_pitch_link", "head_pitch_servo", "head_pitch_horn", (40.0, 0.0, -42.0), (22.0, 0.0, -28.0)),
-        ("head_roll_link", "head_roll_servo", "head_roll_horn", (72.0, 0.0, 2.0), (52.0, 0.0, 2.0)),
-    )
-    parts = []
-    for link, servo_name, horn_name, servo_at, horn_at in stages:
-        parts.append(_part(
-            servo_name, link, geom.shifted(_servo_box(servo_name), *servo_at),
-            "feetech_sts3215", "purchased", "datasheet",
-            mass_override_kg=servo_mass, appearance="motor",
-        ))
-        parts.append(_part(
-            horn_name, link, geom.shifted(Box(18.0, 8.0, 8.0), *horn_at),
-            "pa_cf", "fdm", "cad", load_bearing=True,
-        ))
-    # Ring that cups the fixed spigot. It only yaws, so a radial gap stays open.
-    ring = geom.tube_z(34.5, 28.5, 6.0)
-    parts.append(_part(
-        "yaw_ring", "head_yaw_link", geom.shifted(ring, z=-6.0),
-        "pa_cf", "fdm", "cad", load_bearing=True, wall_mm=3.0,
-    ))
-    return parts
+    del robot
+    servo = _servo_box()
+    pitch = _at(servo, *_PITCH_SERVO_MM)
+    roll_servo = _at(servo, *_ROLL_SERVO_MM)
+    yaw_servo = _at(servo, *_YAW_SERVO_MM)
+    return [
+        _part("yaw_ring", "head_yaw_link", _yaw_cradle(), "pa_cf", "fdm", "cad",
+              load_bearing=True, wall_mm=2.8),
+        _part("head_yaw_servo", "head_yaw_link", yaw_servo,
+              "feetech_sts3215", "purchased", "datasheet",
+              mass_override_kg=servo_mass, appearance="motor"),
+        _part("yaw_hood", "head_yaw_link", _yaw_hood(), "petg", "fdm", "cad",
+              cosmetic=True, wall_mm=_WALL_MM),
+        _part("head_pitch_servo", "head_pitch_link", pitch,
+              "feetech_sts3215", "purchased", "datasheet",
+              mass_override_kg=servo_mass, appearance="motor"),
+        _part("pitch_bracket", "head_pitch_link", _pitch_bracket(),
+              "pa_cf", "fdm", "cad", load_bearing=True, wall_mm=_STRUCT_WALL_MM),
+        _part("head_roll_servo", "head_roll_link", roll_servo,
+              "feetech_sts3215", "purchased", "datasheet",
+              mass_override_kg=servo_mass, appearance="motor"),
+        _part("roll_bracket", "head_roll_link", _roll_bracket(),
+              "pa_cf", "fdm", "cad", load_bearing=True, wall_mm=_STRUCT_WALL_MM),
+    ]
+
+
+def _yaw_cradle():
+    """Yaw ring plus the double-shear cheeks that carry the pitch servo.
+
+    Each cheek is above the neck beam, so yaw cannot swing it into the bracket.
+    The webs drop into the ring on its forward side, which stays clear of the
+    beam through ±75°.
+    """
+
+    ring = _at(geom.tube_z(34.5, 28.5, 6.0), z=-6.0)
+    cheeks = []
+    for sign in (1.0, -1.0):
+        cheek = _at(Box(28.0, 2.8, 28.0), x=8.0, y=sign * 14.0, z=26.0)
+        # x stays outside the spigot (r = 14) and inside the ring wall.
+        web = _at(Box(8.0, 2.8, 24.0), x=11.0, y=sign * 14.0, z=4.0)
+        cheeks.append(geom.fuse([cheek, web]))
+    return geom.fuse([ring, *cheeks])
+
+
+def _yaw_hood():
+    """Lid biting the yaw-servo case. It stays above the neck and off the pitch servo."""
+
+    return _at(Box(48.0, 28.0, 2.5), x=_YAW_SERVO_MM[0], y=_YAW_SERVO_MM[1], z=60.75)
+
+
+def _pitch_bracket():
+    """Top strap and a belly plate. Both bite the pitch-servo case."""
+
+    x, _y, z = _PITCH_SERVO_MM
+    strap = _at(Box(36.0, 20.0, 4.0), x=x, z=z + 16.0)
+    belly = _at(Box(36.0, 20.0, 3.0), x=x, z=z - 16.2)
+    rib = _at(Box(8.0, 8.0, 36.0), x=x - 4.0, z=z)
+    return geom.fuse([strap, belly, rib])
+
+
+def _roll_bracket():
+    """Tongue from the pitch-servo face to the head-shell rear face.
+
+    Back face x = 38.85 (0.25 mm past the pitch servo). Front face x = 86.75
+    (0.25 mm short of the shell). A lid bites the roll-servo case.
+    """
+
+    tongue = _at(Box(47.9, 10.0, 12.0), x=62.8, z=42.0)
+    rib = _at(Box(8.0, 8.0, 20.0), x=62.0, z=51.0)
+    lid = _at(Box(40.0, 28.0, 2.8), x=62.0, z=60.2)
+    sides = [
+        _at(Box(36.0, 3.0, 32.0), x=62.0, y=sign * 13.2, z=46.0)
+        for sign in (1.0, -1.0)
+    ]
+    return geom.fuse([tongue, rib, lid, *sides])
 
 
 def _head_shell_and_face(robot: RobotParams) -> list[Part]:
-    """Head shell in the head frame, which shares the yaw-bearing origin."""
+    """Dog head. The rear face is one fit gap ahead of the roll tongue.
+
+    Nose stations match the visor flange that closes the old slivers. The
+    skull, jaw clevis, and ear clevises are one PA-CF solid bolted into that
+    shell. Servos for the jaw and the ears are housed on the skull.
+    """
 
     link = "head"
     shell = geom.hollow_x(
         [
-            (102.0, 40.0, 28.0),
-            (112.0, 46.0, 32.0),
-            (124.0, 36.0, 26.0),
-            (136.0, 22.0, 16.0),
-            (148.0, 12.0, 8.0),
+            (87.0, 28.0, 50.0),
+            (115.0, 36.0, 28.0),
+            (148.0, 36.0, 26.0),
+            (164.0, 34.0, 24.0),
+            (176.0, 22.0, 16.0),
+            (190.0, 12.0, 8.0),
         ],
         _WALL_MM,
     )
     # Visor window is smaller than the pane. Flanges and tabs close the slivers.
-    opening = geom.shifted(Box(16.0, 28.0, 10.0), x=136.0, z=4.0)
-    camera_pocket = geom.shifted(Box(22.0, 44.0, 16.0), x=108.0, z=6.0)
-    speaker_pocket = geom.shifted(geom.cylinder_z(18.0, 14.0), x=110.0, z=-10.0)
-    mic_pocket = geom.shifted(geom.cylinder_x(7.0, 16.0), x=142.0, z=-2.0)
+    opening = geom.shifted(Box(16.0, 28.0, 10.0), x=176.0, z=4.0)
+    camera_pocket = geom.shifted(Box(22.0, 44.0, 16.0), x=148.0, z=6.0)
+    speaker_pocket = geom.shifted(geom.cylinder_z(18.0, 14.0), x=150.0, z=-10.0)
+    mic_pocket = geom.shifted(geom.cylinder_x(7.0, 16.0), x=182.0, z=-2.0)
     eye_pockets = [
-        geom.shifted(Box(10.0, 14.0, 10.0), x=122.0, y=sign * 16.0, z=10.0)
+        geom.shifted(Box(10.0, 14.0, 10.0), x=162.0, y=sign * 16.0, z=10.0)
         for sign in (1.0, -1.0)
     ]
-    shell = geom.cut(shell, [opening, camera_pocket, speaker_pocket, mic_pocket, *eye_pockets])
+    # Mouth slot for the jaw beam, and sockets so the ears can fold ±90°.
+    # The slot is proud of the shell wall. A grazing cut leaves a non-manifold edge.
+    mouth = geom.shifted(Box(120.0, 20.0, 80.0), x=140.0, z=-45.0)
+    ear_sockets = [
+        geom.shifted(Box(28.0, 36.0, 34.0), x=148.0, y=sign * 26.0, z=36.0)
+        for sign in (1.0, -1.0)
+    ]
+    shell = geom.cut(
+        shell,
+        [opening, camera_pocket, speaker_pocket, mic_pocket, *eye_pockets, mouth, *ear_sockets],
+    )
     # Pane is 8 mm wider and 6 mm taller than the 44 × 16 opening, so the
     # flange overlaps the shell. Tabs seat in the recess with the fit gap.
     # Pane is 6 mm wider and 4 mm taller than the opening, on the shell wall.
-    pane = geom.shifted(Box(4.0, 40.0, 18.0), x=135.0, z=4.0)
+    pane = geom.shifted(Box(4.15, 40.0, 18.0), x=175.0, z=4.0)
     tabs = []
     for y_pos, z_pos in ((-16.0, 4.0), (16.0, 4.0), (0.0, 10.0), (0.0, -2.0)):
-        tabs.append(geom.shifted(Box(2.2, 3.0, 2.5), x=136.4, y=y_pos, z=z_pos))
+        tabs.append(geom.shifted(Box(2.2, 3.0, 2.5), x=176.4, y=y_pos, z=z_pos))
     visor = geom.fuse([pane, *tabs])
-    camera = geom.shifted(Box(18.0, 36.0, 12.0), x=110.0, z=6.0)
-    bezel = geom.shifted(geom.tube_x(48.0, 40.0, 3.0), x=116.0, z=6.0)
-    speaker = geom.shifted(geom.cylinder_z(16.0, 10.0), x=110.0, z=-8.0)
-    grille = geom.shifted(Box(28.0, 28.0, 2.5), x=110.0, z=-16.0)
-    mic = geom.shifted(geom.cylinder_x(5.0, 10.0), x=140.0, z=-2.0)
-    isolator = geom.shifted(geom.tube_x(12.0, 9.0, 3.0), x=136.0, z=-2.0)
+    camera = geom.shifted(Box(18.0, 36.0, 12.0), x=150.0, z=6.0)
+    bezel = geom.shifted(geom.tube_x(48.0, 40.0, 3.0), x=156.0, z=6.0)
+    speaker = geom.shifted(geom.cylinder_z(16.0, 10.0), x=150.0, z=-8.0)
+    grille = geom.shifted(Box(28.0, 28.0, 2.5), x=150.0, z=-16.0)
+    mic = geom.shifted(geom.cylinder_x(5.0, 10.0), x=180.0, z=-2.0)
+    isolator = geom.shifted(geom.tube_x(12.0, 9.0, 3.0), x=176.0, z=-2.0)
     eyes = []
     for side, sign in (("left", 1.0), ("right", -1.0)):
         eyes.append(_part(
             f"eye_{side}", link,
-            geom.shifted(Box(4.0, 10.0, 6.0), x=124.0, y=sign * 16.0, z=10.0),
+            geom.shifted(Box(4.0, 10.0, 6.0), x=164.0, y=sign * 16.0, z=10.0),
             "oled", "purchased", "datasheet",
             mass_override_kg=0.006, appearance="eye",
         ))
-    chin = geom.shifted(Box(14.0, 20.0, 6.0), x=128.0, z=-14.0)
+    chin = geom.shifted(Box(14.0, 20.0, 6.0), x=168.0, z=-14.0)
     return [
         _part("head_shell", link, shell, robot.shell_material, "fdm", "cad",
               cosmetic=True, print_up="z", wall_mm=_WALL_MM),
@@ -669,7 +799,7 @@ def _head_shell_and_face(robot: RobotParams) -> list[Part]:
               mass_override_kg=0.032, appearance="speaker"),
         _part("speaker_grille", link, grille, robot.shell_material, "fdm", "cad",
               cosmetic=True, wall_mm=_WALL_MM),
-        _part("amplifier", link, geom.shifted(Box(16.0, 12.0, 3.0), x=108.0, z=-4.0),
+        _part("amplifier", link, geom.shifted(Box(16.0, 12.0, 3.0), x=148.0, z=-4.0),
               "electronics", "purchased", "datasheet",
               mass_override_kg=0.008, appearance="compute"),
         _part("microphone", link, mic, "microphone", "purchased", "datasheet",
@@ -677,42 +807,94 @@ def _head_shell_and_face(robot: RobotParams) -> list[Part]:
         _part("mic_isolator", link, isolator, "tpu", "fdm", "cad"),
         *eyes,
         _part("chin_bumper", link, chin, "tpu", "fdm", "cad"),
+        _part("head_skull", link, _skull(), "pa_cf", "fdm", "cad",
+              load_bearing=True, wall_mm=_STRUCT_WALL_MM),
     ]
 
 
-def _jaw(robot: RobotParams, servo_mass: float) -> list[Part]:
-    """Hinged jaw. The pad centre is 80 mm forward of the hinge."""
+def _skull():
+    """One PA-CF frame: shell rib, jaw bearing, and both ear clevises.
 
-    link = "jaw"
-    beam = geom.shifted(Box(28.0, 10.0, 5.0), x=86.0, z=-66.0)
-    pad = geom.shifted(Box(12.0, 16.0, 4.0), x=80.0, z=-66.0)
+    The jaw bearing is a tube along y, 0.25 mm off the jaw pin. Each ear
+    clevis is a pair of bored lugs along x, open above so the blade can fold.
+    """
+
+    rib = _at(Box(8.0, 16.0, 16.0), x=91.0)
+    spine = _at(Box(74.0, 8.0, 8.0), x=125.0, z=2.0)
+    # Web stops behind the pin. Plates flank it with a 0.25 mm end gap.
+    web = _at(Box(7.0, 8.0, 28.0), x=92.0, z=-8.0)
+    bridge = _at(Box(8.6, 22.0, 14.0), x=91.4, z=-18.0)
+    plates = [
+        _at(Box(16.0, 4.0, 16.0), x=100.0, y=sign * 9.0, z=-18.0)
+        for sign in (1.0, -1.0)
+    ]
+    jaw = geom.fuse([bridge, *plates])
+    ears = []
+    for sign, hinge in ((1.0, _EAR_HINGE_LEFT_MM), (-1.0, _EAR_HINGE_RIGHT_MM)):
+        hx, hy, hz = hinge
+        post = _at(Box(8.0, 40.0, 16.0), x=hx, y=sign * 16.0, z=8.0)
+        riser = _at(Box(8.0, 10.0, 12.0), x=hx, y=sign * 32.0, z=16.0)
+        # The bar sits below the blade's folded path.
+        bar = _at(Box(20.0, 8.0, 6.0), x=hx, y=hy - sign * 2.0, z=hz - 12.0)
+        lugs = []
+        for end in (-1.0, 1.0):
+            lug = _at(Box(5.0, 12.0, 18.0), x=hx + end * 9.0, y=hy, z=hz - 3.0)
+            bore = geom.shifted(geom.cylinder_x(3.45, 8.0), x=hx + end * 9.0, y=hy, z=hz)
+            lugs.append(lug - bore)
+        ears.append(geom.fuse([post, riser, bar, *lugs]))
+    return geom.fuse([rib, spine, web, jaw, *ears])
+
+
+def _jaw(robot: RobotParams, servo_mass: float) -> list[Part]:
+    """Jaw in the hinge frame. The pad centre is 80 mm forward of the pin.
+
+    The servo is bolted to the skull, on the head link. The pin runs between
+    the clevis plates with one fit gap at each end.
+    """
+
+    del robot
+    # Pin radius 4.0 in a 4.25 bore. The beam stays inside that bore.
+    pin = geom.cylinder_y(4.0, 13.5)
+    beam = _at(Box(78.0, 6.0, 4.0), x=41.0)
+    pad = _at(Box(16.0, 16.0, 6.0), x=80.0)
+    # Servo in the head frame, overlapping the clevis plates, clear of the beam.
+    servo = _at(_servo_box(), x=112.0, z=6.0)
     return [
-        _part("jaw_servo", link, geom.shifted(_servo_box("jaw"), x=108.0, z=-92.0),
-              "feetech_sts3215", "purchased", "datasheet",
+        _part("jaw_servo", "head", servo, "feetech_sts3215", "purchased", "datasheet",
               mass_override_kg=servo_mass, appearance="motor"),
-        _part("jaw_beam", link, beam, "pa_cf", "fdm", "cad",
+        _part("jaw_barrel", "jaw", pin, "pa_cf", "fdm", "cad", load_bearing=True),
+        _part("jaw_beam", "jaw", beam, "pa_cf", "fdm", "cad",
               load_bearing=True, wall_mm=_STRUCT_WALL_MM),
-        _part("jaw_pad", link, pad, "tpu", "fdm", "cad"),
+        _part("jaw_pad", "jaw", pad, "tpu", "fdm", "cad"),
     ]
 
 
 def _ears(robot: RobotParams, servo_mass: float) -> list[Part]:
-    fin = _ear_fin()
+    """Ear servos on the skull. Each blade is pinned to its clevis."""
+
     parts = []
     for side, sign in (("left", 1.0), ("right", -1.0)):
-        link = f"ear_{side}"
-        servo_shape = geom.shifted(Box(32.0, 12.0, 27.5), x=70.0, y=sign * 58.0, z=16.0)
-        placed = geom.shifted(fin if sign > 0 else geom.mirror_y(fin), y=sign * 72.0, z=30.0)
+        servo_shape = _at(Box(32.0, 12.0, 27.5), x=148.0, y=sign * 20.0, z=10.0)
         parts.append(_part(
             f"ear_servo_{side}", "head", servo_shape,
             "feetech_sts3032", "purchased", "datasheet",
             mass_override_kg=servo_mass, appearance="motor",
         ))
         parts.append(_part(
-            f"ear_{side}", link, placed,
+            f"ear_{side}", f"ear_{side}", _ear_blade(sign),
             robot.shell_material, "fdm", "cad", cosmetic=True, wall_mm=_WALL_MM,
         ))
     return parts
+
+
+def _ear_blade(sign: float):
+    """Pin on the hinge axis, blade above it. ``sign`` is the outward y direction."""
+
+    # Radius 3.20 in a 3.45 bore. The leaf stays between the clevis cheeks in x.
+    pin = geom.cylinder_x(3.2, 15.5)
+    root = _at(Box(6.0, 6.0, 6.0), y=sign * 2.5, z=3.5)
+    leaf = _at(Box(4.0, 4.0, 18.0), y=sign * 3.0, z=14.0)
+    return geom.fuse([pin, root, leaf])
 
 
 def _torso_hardware(robot: RobotParams, link: str, spacing: float) -> list[Part]:
@@ -733,13 +915,13 @@ def _torso_hardware(robot: RobotParams, link: str, spacing: float) -> list[Part]
     ))
     parts.append(_part(
         "imu_board", link,
-        geom.shifted(Box(18.0, 14.0, 3.0), x=mid, z=56.0),
+        geom.shifted(Box(18.0, 14.0, 3.0), x=mid, z=54.75),
         "fr4", "purchased", "estimate",
         mass_override_kg=0.008, appearance="compute",
     ))
     parts.append(_part(
         "bno085_footprint", link,
-        geom.shifted(Box(16.0, 12.0, 1.6), x=mid + 20.0, z=56.0),
+        geom.shifted(Box(16.0, 12.0, 1.6), x=mid + 17.25, z=56.0),
         "fr4", "purchased", "estimate",
         mass_override_kg=0.003, appearance="compute",
     ))
@@ -755,11 +937,22 @@ def _torso_hardware(robot: RobotParams, link: str, spacing: float) -> list[Part]
         geom.shifted(geom.tube_z(28.0, 22.0, 16.0), x=-spacing + 40.0, z=92.0),
         "pa_cf", "fdm", "cad", load_bearing=True, wall_mm=_STRUCT_WALL_MM,
     ))
+    # Bracket from the rear flange up to the guard. The button stays where it is.
+    parts.append(_part(
+        "estop_bracket", link,
+        geom.shifted(Box(4.0, 8.0, 30.0), x=-spacing + 54.0, z=75.25),
+        "pa_cf", "fdm", "cad", load_bearing=True, wall_mm=_STRUCT_WALL_MM,
+    ))
     parts.append(_part(
         "charge_port", link,
         geom.shifted(geom.cylinder_y(9.0, 16.0), x=-spacing + 70.0, y=62.0, z=20.0),
         "connector", "purchased", "datasheet",
         mass_override_kg=0.018, appearance="steel",
+    ))
+    parts.append(_part(
+        "charge_boss", link,
+        geom.shifted(Box(8.0, 12.0, 8.0), x=-spacing + 70.0, y=54.25, z=20.0),
+        "pa_cf", "fdm", "cad", load_bearing=True, wall_mm=_STRUCT_WALL_MM,
     ))
     parts.extend(_gantry(link, mid))
     parts.append(_part(
@@ -788,7 +981,7 @@ def _torso_hardware(robot: RobotParams, link: str, spacing: float) -> list[Part]
         ))
     parts.append(_part(
         "debug_cover", link,
-        geom.shifted(Box(36.0, 3.0, 22.0), x=mid + 66.0, y=60.0, z=4.0),
+        geom.shifted(Box(36.0, 3.0, 22.0), x=mid + 66.0, y=55.75, z=4.0),
         shell, "fdm", "cad", cosmetic=True, wall_mm=_WALL_MM,
     ))
     parts.append(_part(
@@ -851,6 +1044,12 @@ def _gantry(link: str, mid: float) -> list[Part]:
             geom.shifted(Box(6.0, 6.0, 72.0), x=mid, y=sign * 66.0, z=72.0),
             "aluminum", "tube", "cad", load_bearing=True,
         ))
+        # Foot closes the upright to the clamp. One fit gap off the clamp.
+        parts.append(_part(
+            f"gantry_foot_{index}", link,
+            geom.shifted(Box(8.0, 18.0, 6.0), x=mid, y=sign * 57.25, z=41.0),
+            "pa_cf", "fdm", "cad", load_bearing=True, wall_mm=_STRUCT_WALL_MM,
+        ))
     parts.append(_part(
         "gantry_handle", link,
         geom.shifted(Box(10.0, 140.0, 6.0), x=mid, z=111.4),
@@ -869,12 +1068,12 @@ def _gantry_clamp(x: float, y: float):
 def _bumpers(link: str, spacing: float, mid: float) -> list[Part]:
     belly = _part(
         "belly_skid", link,
-        geom.shifted(Box(150.0, 72.0, 3.0), x=mid, z=-32.5),
+        geom.shifted(Box(150.0, 72.0, 3.0), x=mid, z=-31.25),
         "tpu", "fdm", "cad",
     )
     corners = []
     for index, (x_pos, y_pos) in enumerate(
-        ((20.0, 70.0), (20.0, -70.0), (-spacing + 20.0, 70.0), (-spacing + 20.0, -70.0))
+        ((20.8, 66.6), (20.8, -66.6), (-spacing + 20.0, 70.0), (-spacing + 20.0, -70.0))
     ):
         corners.append(_part(
             f"corner_bumper_{index}", link,
@@ -904,7 +1103,7 @@ def _cable_furniture(link: str, spacing: float, mid: float) -> list[Part]:
             ))
             parts.append(_part(
                 f"hip_zip_anchor_{index}_{side}", link,
-                _zip_anchor(x_pos, y_pos, 8.0),
+                _zip_anchor(x_pos, y_pos, 9.45),
                 "pa_cf", "fdm", "cad", wall_mm=_STRUCT_WALL_MM,
             ))
     parts.append(_part(

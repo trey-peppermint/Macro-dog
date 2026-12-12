@@ -52,8 +52,8 @@
     "tail",
     "camera"
   ],
-  "mass_kg": 10.39952611,
-  "shell_mass_kg": 1.31842744,
+  "mass_kg": 10.48230551,
+  "shell_mass_kg": 1.33256082,
   "mass_cap_kg": 10.5,
   "standing_foot_in_hip_pitch_m": [
     -0.0,
@@ -65,19 +65,19 @@
       "name": "hip_front",
       "inertial": {
         "source": "cad",
-        "mass_kg": 4.53653307,
+        "mass_kg": 4.54209453,
         "com_m": [
-          -0.23620239,
-          0.00040933,
-          0.00462686
+          -0.23632097,
+          0.00039993,
+          0.00465221
         ],
         "inertia_kg_m2": {
-          "ixx": 0.01339209,
-          "iyy": 0.11824914,
-          "izz": 0.12527505,
-          "ixy": 0.00014023,
-          "ixz": -0.00031768,
-          "iyz": -2.133e-05
+          "ixx": 0.0133797,
+          "iyy": 0.11839498,
+          "izz": 0.12541445,
+          "ixy": 0.00015267,
+          "ixz": -0.0002948,
+          "iyz": -2.134e-05
         }
       },
       "mass_breakdown": [
@@ -352,6 +352,24 @@
           "load_bearing": true
         },
         {
+          "part": "spine_lug_front",
+          "mass_kg": 0.000792,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "spine_lug_rear",
+          "mass_kg": 0.000792,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
           "part": "fl_hip_cowl",
           "mass_kg": 0.04319331,
           "material": "petg",
@@ -389,7 +407,7 @@
         },
         {
           "part": "bridge_shell",
-          "mass_kg": 0.10250093,
+          "mass_kg": 0.10154519,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -496,6 +514,15 @@
           "load_bearing": true
         },
         {
+          "part": "estop_bracket",
+          "mass_kg": 0.001152,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
           "part": "charge_port",
           "mass_kg": 0.018,
           "material": "connector",
@@ -503,6 +530,15 @@
           "source": "datasheet",
           "cosmetic": false,
           "load_bearing": false
+        },
+        {
+          "part": "charge_boss",
+          "mass_kg": 0.0009216,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
         },
         {
           "part": "gantry_clamp_0",
@@ -523,6 +559,15 @@
           "load_bearing": true
         },
         {
+          "part": "gantry_foot_0",
+          "mass_kg": 0.0010368,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
           "part": "gantry_clamp_1",
           "mass_kg": 0.02970817,
           "material": "aluminum",
@@ -536,6 +581,15 @@
           "mass_kg": 0.0069984,
           "material": "aluminum",
           "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "gantry_foot_1",
+          "mass_kg": 0.0010368,
+          "material": "pa_cf",
+          "process": "fdm",
           "source": "cad",
           "cosmetic": false,
           "load_bearing": true
@@ -782,6 +836,15 @@
           "source": "cad",
           "cosmetic": false,
           "load_bearing": false
+        },
+        {
+          "part": "tail_spar",
+          "mass_kg": 0.000786,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
         }
       ],
       "collision": [
@@ -804,22 +867,31 @@
       "name": "head_yaw_link",
       "inertial": {
         "source": "cad",
-        "mass_kg": 0.05851994,
+        "mass_kg": 0.0676483,
         "com_m": [
-          -0.01710629,
-          0.0,
-          0.02825983
+          0.00078499,
+          0.02387394,
+          0.03985449
         ],
         "inertia_kg_m2": {
-          "ixx": 1.174e-05,
-          "iyy": 1.912e-05,
-          "izz": 1.352e-05,
-          "ixy": 0.0,
-          "ixz": 1.54e-06,
-          "iyz": 0.0
+          "ixx": 2.498e-05,
+          "iyy": 2.618e-05,
+          "izz": 2.124e-05,
+          "ixy": 1.27e-06,
+          "ixz": 9.9e-07,
+          "iyz": -5.65e-06
         }
       },
       "mass_breakdown": [
+        {
+          "part": "yaw_ring",
+          "mass_kg": 0.0083811,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
         {
           "part": "head_yaw_servo",
           "mass_kg": 0.055,
@@ -830,22 +902,13 @@
           "load_bearing": false
         },
         {
-          "part": "head_yaw_horn",
-          "mass_kg": 0.0013824,
-          "material": "pa_cf",
+          "part": "yaw_hood",
+          "mass_kg": 0.0042672,
+          "material": "petg",
           "process": "fdm",
           "source": "cad",
-          "cosmetic": false,
-          "load_bearing": true
-        },
-        {
-          "part": "yaw_ring",
-          "mass_kg": 0.00213754,
-          "material": "pa_cf",
-          "process": "fdm",
-          "source": "cad",
-          "cosmetic": false,
-          "load_bearing": true
+          "cosmetic": true,
+          "load_bearing": false
         }
       ],
       "collision": [
@@ -868,18 +931,18 @@
       "name": "head_pitch_link",
       "inertial": {
         "source": "cad",
-        "mass_kg": 0.0563824,
+        "mass_kg": 0.0632752,
         "com_m": [
-          0.03955867,
+          0.01585921,
           0.0,
-          -0.04165674
+          0.04219159
         ],
         "inertia_kg_m2": {
-          "ixx": 8.69e-06,
-          "iyy": 1.572e-05,
-          "izz": 1.264e-05,
+          "ixx": 1.035e-05,
+          "iyy": 1.741e-05,
+          "izz": 1.307e-05,
           "ixy": 0.0,
-          "ixz": 3.4e-07,
+          "ixz": -1e-08,
           "iyz": 0.0
         }
       },
@@ -894,8 +957,8 @@
           "load_bearing": false
         },
         {
-          "part": "head_pitch_horn",
-          "mass_kg": 0.0013824,
+          "part": "pitch_bracket",
+          "mass_kg": 0.0082752,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -923,18 +986,18 @@
       "name": "head_roll_link",
       "inertial": {
         "source": "cad",
-        "mass_kg": 0.0563824,
+        "mass_kg": 0.07422822,
         "com_m": [
-          0.07150963,
+          0.06207434,
           0.0,
-          0.002
+          0.04336062
         ],
         "inertia_kg_m2": {
-          "ixx": 8.43e-06,
-          "iyy": 1.556e-05,
-          "izz": 1.274e-05,
-          "ixy": 0.0,
-          "ixz": 0.0,
+          "ixx": 1.204e-05,
+          "iyy": 1.961e-05,
+          "izz": 1.649e-05,
+          "ixy": -0.0,
+          "ixz": 1e-08,
           "iyz": 0.0
         }
       },
@@ -949,8 +1012,8 @@
           "load_bearing": false
         },
         {
-          "part": "head_roll_horn",
-          "mass_kg": 0.0013824,
+          "part": "roll_bracket",
+          "mass_kg": 0.01922822,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -978,25 +1041,25 @@
       "name": "head",
       "inertial": {
         "source": "cad",
-        "mass_kg": 0.24129699,
+        "mass_kg": 0.35989515,
         "com_m": [
-          0.10645442,
-          -0.0,
-          0.00415499
+          0.13813763,
+          -1e-08,
+          0.00396373
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00020196,
-          "iyy": 0.00011868,
-          "izz": 0.0002612,
-          "ixy": 0.0,
-          "ixz": 2.089e-05,
+          "ixx": 0.00014457,
+          "iyy": 0.00026368,
+          "izz": 0.00029935,
+          "ixy": -0.0,
+          "ixz": -1.44e-06,
           "iyz": -0.0
         }
       },
       "mass_breakdown": [
         {
           "part": "head_shell",
-          "mass_kg": 0.03292822,
+          "mass_kg": 0.06617301,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1005,7 +1068,7 @@
         },
         {
           "part": "visor",
-          "mass_kg": 0.00367665,
+          "mass_kg": 0.00381095,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1103,6 +1166,24 @@
           "load_bearing": false
         },
         {
+          "part": "head_skull",
+          "mass_kg": 0.03021905,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "jaw_servo",
+          "mass_kg": 0.055,
+          "material": "feetech_sts3215",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
           "part": "ear_servo_left",
           "mass_kg": 0.02,
           "material": "feetech_sts3032",
@@ -1141,34 +1222,34 @@
       "name": "jaw",
       "inertial": {
         "source": "cad",
-        "mass_kg": 0.05760928,
+        "mass_kg": 0.00491926,
         "com_m": [
-          0.10690678,
+          0.04894784,
           0.0,
-          -0.09082239
+          0.0
         ],
         "inertia_kg_m2": {
-          "ixx": 1.013e-05,
-          "iyy": 1.826e-05,
-          "izz": 1.379e-05,
+          "ixx": 7e-08,
+          "iyy": 5.08e-06,
+          "izz": 5.13e-06,
           "ixy": -0.0,
-          "ixz": 1.56e-06,
+          "ixz": 0.0,
           "iyz": 0.0
         }
       },
       "mass_breakdown": [
         {
-          "part": "jaw_servo",
-          "mass_kg": 0.055,
-          "material": "feetech_sts3215",
-          "process": "purchased",
-          "source": "datasheet",
+          "part": "jaw_barrel",
+          "mass_kg": 0.0008143,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
           "cosmetic": false,
-          "load_bearing": false
+          "load_bearing": true
         },
         {
           "part": "jaw_beam",
-          "mass_kg": 0.00168,
+          "mass_kg": 0.0022464,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -1177,7 +1258,7 @@
         },
         {
           "part": "jaw_pad",
-          "mass_kg": 0.00092928,
+          "mass_kg": 0.00185856,
           "material": "tpu",
           "process": "fdm",
           "source": "cad",
@@ -1189,14 +1270,14 @@
         {
           "type": "box",
           "size_m": [
-            0.04,
-            0.02,
-            0.02
+            0.088,
+            0.016,
+            0.008
           ],
           "origin_xyz_m": [
-            0.08,
+            0.044,
             0.0,
-            -0.06
+            0.0
           ]
         }
       ]
@@ -1205,25 +1286,25 @@
       "name": "ear_left",
       "inertial": {
         "source": "cad",
-        "mass_kg": 0.01246207,
+        "mass_kg": 0.00118349,
         "com_m": [
-          7e-08,
-          0.07723345,
-          0.03
+          -0.0,
+          0.00137755,
+          0.00490621
         ],
         "inertia_kg_m2": {
-          "ixx": 7.7e-07,
-          "iyy": 1.9e-06,
-          "izz": 1.35e-06,
+          "ixx": 6e-08,
+          "iyy": 7e-08,
+          "izz": 2e-08,
           "ixy": 0.0,
           "ixz": -0.0,
-          "iyz": -0.0
+          "iyz": -1e-08
         }
       },
       "mass_breakdown": [
         {
           "part": "ear_left",
-          "mass_kg": 0.01246207,
+          "mass_kg": 0.00118349,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1235,14 +1316,14 @@
         {
           "type": "box",
           "size_m": [
-            0.02,
-            0.03,
-            0.04
+            0.016,
+            0.012,
+            0.024
           ],
           "origin_xyz_m": [
             0.0,
-            0.07,
-            0.03
+            0.006,
+            0.012
           ]
         }
       ]
@@ -1251,25 +1332,25 @@
       "name": "ear_right",
       "inertial": {
         "source": "cad",
-        "mass_kg": 0.01246207,
+        "mass_kg": 0.00118349,
         "com_m": [
-          7e-08,
-          -0.07723345,
-          0.03
+          -0.0,
+          -0.00137755,
+          0.00490621
         ],
         "inertia_kg_m2": {
-          "ixx": 7.7e-07,
-          "iyy": 1.9e-06,
-          "izz": 1.35e-06,
+          "ixx": 6e-08,
+          "iyy": 7e-08,
+          "izz": 2e-08,
           "ixy": -0.0,
           "ixz": -0.0,
-          "iyz": 0.0
+          "iyz": 1e-08
         }
       },
       "mass_breakdown": [
         {
           "part": "ear_right",
-          "mass_kg": 0.01246207,
+          "mass_kg": 0.00118349,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1281,14 +1362,14 @@
         {
           "type": "box",
           "size_m": [
-            0.02,
-            0.03,
-            0.04
+            0.016,
+            0.012,
+            0.024
           ],
           "origin_xyz_m": [
             0.0,
-            -0.07,
-            0.03
+            -0.006,
+            0.012
           ]
         }
       ]
@@ -2911,9 +2992,9 @@
       "parent": "head",
       "child": "ear_left",
       "origin_xyz_m": [
-        0.0,
-        0.0,
-        0.0
+        0.148,
+        0.036,
+        0.03
       ],
       "policy": false,
       "axis": [
@@ -2937,9 +3018,9 @@
       "parent": "head",
       "child": "ear_right",
       "origin_xyz_m": [
-        0.0,
-        0.0,
-        0.0
+        0.148,
+        -0.036,
+        0.03
       ],
       "policy": false,
       "axis": [
@@ -2963,9 +3044,9 @@
       "parent": "head",
       "child": "jaw",
       "origin_xyz_m": [
+        0.1,
         0.0,
-        0.0,
-        0.0
+        -0.018
       ],
       "policy": false,
       "axis": [

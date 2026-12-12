@@ -15,7 +15,7 @@ are not loaded.
 
 The frame is aluminum and PA-CF, with PETG cosmetic shells. The CAD manifest
 at `cad/export/robot_model.json` is the inertia source. Its assembled mass is
-10.08 kg, under the 10.5 kg cap. Shell mass (1.20 kg) is already inside the
+10.482 kg, under the 10.5 kg cap. Shell mass (1.333 kg) is already inside the
 link inertias and is not added again. Shells are not collision geometry, so
 they do not change the foot radius or the thigh and shank joint offsets.
 

@@ -120,8 +120,8 @@ def test_cad_manifest_is_loaded_and_shells_are_not_added_again():
     robot, model = load_model()
     assert model.shell_mass_included
     assert model.shells == []
-    assert model.assembled_mass_kg == pytest.approx(10.39952611, abs=1e-6)
-    assert model.shell_mass_kg == pytest.approx(1.31842744, abs=1e-6)
+    assert model.assembled_mass_kg == pytest.approx(10.48230551, abs=1e-6)
+    assert model.shell_mass_kg == pytest.approx(1.33256082, abs=1e-6)
     assert folded_mass(model) == pytest.approx(model.assembled_mass_kg, rel=1e-6)
     assert Path(model.source).name == "robot_model.json"
     assert "cad/export" in model.source.replace("\\", "/")

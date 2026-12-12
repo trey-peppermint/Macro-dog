@@ -21,13 +21,36 @@ _WATCH = (
     "yaw_ring",
     "head_yaw_servo",
     "head_pitch_servo",
+    "pitch_bracket",
     "head_roll_servo",
+    "roll_bracket",
     "head_shell",
+    "head_skull",
     "jaw_beam",
+    "jaw_barrel",
     "jaw_servo",
     "ear_left",
     "ear_right",
+    "ear_servo_left",
+    "ear_servo_right",
 )
+
+# Head, neck, jaw, ears, and the torso. Legs stay out of this graph.
+_GRAPH_LINKS = frozenset({
+    "hip_front",
+    "head_yaw_link",
+    "head_pitch_link",
+    "head_roll_link",
+    "head",
+    "jaw",
+    "ear_left",
+    "ear_right",
+})
+
+# A part farther than this from every other in-scope part is floating.
+_FLOAT_MM = 0.5
+# Designed fastener and bearing gaps. Anything wider fails the named mates.
+_MATE_MM = 0.35
 
 
 def measure(model: RobotModel) -> dict[str, float]:
@@ -79,8 +102,141 @@ def problems(model: RobotModel) -> list[str]:
             continue
         if not 2.5 <= part.wall_mm <= 3.0:
             found.append(f"{part.name} wall {part.wall_mm} mm is outside 2.5 to 3.0")
+    found.extend(_mate_problems(model))
+    found.extend(_vent_problems(model))
+    found.extend(_graph_problems(model))
     found.extend(_range_problems(model))
     return found
+
+
+def _mate_problems(model: RobotModel) -> list[str]:
+    """Named structural gaps. Each one is fastener or bearing clearance."""
+
+    parts = {part.name: part for part in model.parts}
+    origin = _origin(model)
+    pairs = (
+        ("jaw_barrel", "head_skull"),
+        ("ear_left", "head_skull"),
+        ("ear_right", "head_skull"),
+        ("head_pitch_servo", "yaw_ring"),
+        ("roll_bracket", "head_pitch_servo"),
+        ("head_roll_servo", "roll_bracket"),
+        ("head_shell", "roll_bracket"),
+    )
+    found = []
+    placed = {name: _world(parts, name, origin) for name, _other in pairs}
+    placed.update({other: _world(parts, other, origin) for _name, other in pairs})
+    for left, right in pairs:
+        gap = float(placed[left].distance(placed[right]))
+        if gap > _MATE_MM:
+            found.append(
+                f"{left} to {right} gap is {gap:.3f} mm, expected <= {_MATE_MM:.2f} mm"
+            )
+    return found
+
+
+def _vent_problems(model: RobotModel) -> list[str]:
+    """The bridge grille is a real cut, and the ribs between slots remain."""
+
+    from build123d import Box
+
+    from macrodog_cad import geom
+
+    bridge = next(part.solid for part in model.parts if part.name == "bridge_shell")
+    mid = -model.params.hip_spacing_m * 1000.0 / 2.0
+    found = []
+    for label, x_pos in (("intake", mid + 70.0), ("exhaust", mid - 10.0)):
+        probe = geom.shifted(Box(4.0, 1.5, 6.0), x=x_pos, z=80.0)
+        volume = _overlap_mm3(bridge, probe)
+        if volume > 1.0:
+            found.append(f"bridge {label} vent is still solid ({volume:.1f} mm^3)")
+    rib = geom.shifted(Box(4.0, 1.5, 6.0), x=mid + 70.0, y=4.0, z=80.0)
+    if _overlap_mm3(bridge, rib) < 5.0:
+        found.append("bridge vent ribs were removed with the slots")
+    return found
+
+
+def _graph_problems(model: RobotModel) -> list[str]:
+    """One connected component across the head, neck, jaw, ears, and torso."""
+
+    parts = [part for part in model.parts if part.link in _GRAPH_LINKS]
+    origin = _origin(model)
+    lookup = {part.name: part for part in model.parts}
+    placed = [_world(lookup, part.name, origin) for part in parts]
+    boxes = [_box(solid) for solid in placed]
+    parent = list(range(len(parts)))
+
+    def find(index: int) -> int:
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    recorded: dict[tuple[int, int], float] = {}
+    for i, left in enumerate(placed):
+        for j in range(i + 1, len(placed)):
+            separation = _box_gap(boxes[i], boxes[j])
+            if separation > _FLOAT_MM + 0.05:
+                recorded[(i, j)] = separation
+                continue
+            gap = float(left.distance(placed[j]))
+            recorded[(i, j)] = gap
+            if gap <= _FLOAT_MM:
+                parent[find(i)] = find(j)
+
+    groups: dict[int, list[int]] = {}
+    for index in range(len(parts)):
+        groups.setdefault(find(index), []).append(index)
+    if len(groups) <= 1:
+        return []
+    found = [f"assembly graph has {len(groups)} components, expected 1"]
+    main = max(groups, key=lambda key: len(groups[key]))
+    for key, members in groups.items():
+        if key == main:
+            continue
+        outside = [index for index in range(len(parts)) if find(index) != key]
+        candidates = []
+        for index in members:
+            for other in outside:
+                pair = (index, other) if index < other else (other, index)
+                candidates.append((recorded[pair], index, other))
+        candidates.sort()
+        best_gap = float("inf")
+        best_pair = (members[0], outside[0])
+        for _estimate, index, other in candidates[:6]:
+            gap = float(placed[index].distance(placed[other]))
+            if gap < best_gap:
+                best_gap = gap
+                best_pair = (index, other)
+        left, right = best_pair
+        found.append(
+            f"{parts[left].name} is {best_gap:.2f} mm from {parts[right].name}"
+        )
+    return found
+
+
+def _box(solid) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
+    box = solid.bounding_box()
+    low, high = box.min, box.max
+    return (low.X, low.Y, low.Z), (high.X, high.Y, high.Z)
+
+
+def _box_gap(left, right) -> float:
+    gap = 0.0
+    for axis in range(3):
+        gap += max(0.0, left[0][axis] - right[1][axis], right[0][axis] - left[1][axis]) ** 2
+    return math.sqrt(gap)
+
+
+def _overlap_mm3(shape, probe) -> float:
+    hit = shape.intersect(probe)
+    try:
+        solids = list(hit.solids())
+    except Exception:
+        return 0.0
+    if not solids:
+        return 0.0
+    return sum(float(solid.volume) for solid in solids)
 
 
 def _range_problems(model: RobotModel) -> list[str]:
@@ -131,10 +287,27 @@ def _world(parts, name: str, origin: tuple[float, float, float], **angles: float
     base = base * Rot(roll, 0, 0)
     if link == "head_roll_link":
         return base * part.solid
+    # Jaw and ear frames are the hinge, not the yaw bearing.
+    hinge = _hinge(parts, link)
     if link == "jaw":
-        base = base * Rot(0, math.degrees(angles.get("jaw", 0.0)), 0)
+        base = base * Pos(*hinge) * Rot(0, math.degrees(angles.get("jaw", 0.0)), 0)
     elif link == "ear_left":
-        base = base * Rot(math.degrees(angles.get("ear_left", 0.0)), 0, 0)
+        base = base * Pos(*hinge) * Rot(math.degrees(angles.get("ear_left", 0.0)), 0, 0)
     elif link == "ear_right":
-        base = base * Rot(math.degrees(angles.get("ear_right", 0.0)), 0, 0)
+        base = base * Pos(*hinge) * Rot(math.degrees(angles.get("ear_right", 0.0)), 0, 0)
     return base * part.solid
+
+
+def _hinge(parts, link: str) -> tuple[float, float, float]:
+    """Joint origin in millimetres. Head-frame parts stay at the yaw bearing."""
+
+    del parts
+    from macrodog_cad.model import _EAR_HINGE_LEFT_MM, _EAR_HINGE_RIGHT_MM, _JAW_HINGE_MM
+
+    if link == "jaw":
+        return _JAW_HINGE_MM
+    if link == "ear_left":
+        return _EAR_HINGE_LEFT_MM
+    if link == "ear_right":
+        return _EAR_HINGE_RIGHT_MM
+    return (0.0, 0.0, 0.0)
