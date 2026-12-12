@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "macrodog/robot_model.schema.json",
+  "title": "Optional pre-CAD robot_model overlay",
+  "description": "Used only when a manifest is not CAD schema 0.1.0. The live inertias are cad/export/robot_model.json. Shell mass in that export is already inside the link inertias.",
+  "type": "object",
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {"type": "integer"},
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name"],
+        "properties": {
+          "name": {"type": "string"},
+          "inertial": {
+            "type": "object",
+            "required": ["mass", "com", "inertia"],
+            "properties": {
+              "mass": {"type": "number", "exclusiveMinimum": 0},
+              "com": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+              "inertia": {
+                "type": "array",
+                "minItems": 6,
+                "maxItems": 6,
+                "items": {"type": "number"},
+                "description": "ixx iyy izz ixy ixz iyz about the centre of mass"
+              }
+            }
+          },
+          "collisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "shape", "size"],
+              "properties": {
+                "name": {"type": "string"},
+                "shape": {"enum": ["box", "capsule", "sphere"]},
+                "size": {"type": "array", "items": {"type": "number"}},
+                "pos": {"type": "array", "items": {"type": "number"}},
+                "fromto": {"type": "array", "items": {"type": "number"}},
+                "role": {"enum": ["structure", "foot", "shell", "cosmetic"]}
+              }
+            }
+          }
+        }
+      }
+    },
+    "shells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "link", "covers", "mass", "com"],
+        "properties": {
+          "name": {"type": "string"},
+          "link": {"type": "string"},
+          "covers": {"enum": ["legs", "bridge", "head"]},
+          "mass": {"type": "number", "minimum": 0},
+          "com": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "number"}},
+          "inertia": {"type": "array", "minItems": 6, "maxItems": 6, "items": {"type": "number"}},
+          "included_in_link_inertial": {"type": "boolean"}
+        }
+      }
+    }
+  }
+}

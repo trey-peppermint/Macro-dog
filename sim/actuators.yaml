@@ -1,0 +1,29 @@
+# Sim-only actuator parameters. Torque, speed, and the knee ratio come from
+# params/robot.toml through macrodog_contract. Rotor inertia is not on the
+# RS02 datasheet; this is the stage-1 estimate until the rig identifies it.
+# The 1.5 knee ratio scales joint torque, speed, and reflected inertia. It is
+# not applied to position targets.
+
+gear_ratio: 7.75
+rotor_inertia_kg_m2: 5.0e-5
+delay_s: [0.01, 0.03]
+
+kp:
+  hip_abduction: 40.0
+  hip_pitch: 60.0
+  knee: 60.0
+
+kd:
+  hip_abduction: 2.0
+  hip_pitch: 2.5
+  knee: 2.5
+
+frictionloss_nm:
+  hip_abduction: 0.2
+  hip_pitch: 0.2
+  knee: 0.3
+
+damping:
+  hip_abduction: 0.1
+  hip_pitch: 0.1
+  knee: 0.15

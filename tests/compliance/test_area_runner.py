@@ -84,6 +84,26 @@ def test_contract_change_skips_cad() -> None:
     assert selected["cad"] is False
 
 
+def test_path_also_accepts_the_workflow_command(tmp_path: Path) -> None:
+    script = scan.repo_root() / ".github" / "workflows" / "run_area.py"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "sim",
+            "--path-also",
+            "runtime",
+            "contract",
+        ],
+        cwd=tmp_path,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "No tests" in proc.stdout
+
+
 def test_area_runner_succeeds_when_tests_are_absent(tmp_path: Path) -> None:
     script = scan.repo_root() / ".github" / "workflows" / "run_area.py"
     proc = subprocess.run(
