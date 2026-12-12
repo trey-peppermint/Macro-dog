@@ -1,0 +1,207 @@
+<mujoco model="macro_dog">
+  <compiler angle="radian"/>
+
+  <size nkey="3"/>
+
+  <worldbody>
+    <body name="hip_front">
+      <inertial pos="-0.234907 0.00292051 0.00263797" quat="-0.00838524 0.704435 -0.00742301 0.70968" mass="4.43751" diaginertia="0.124396 0.115534 0.0138985"/>
+      <joint name="root" type="free"/>
+      <geom name="hip_front_geom" size="0.305 0.165 0.08" pos="-0.225 0 0.02" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+      <site name="imu" pos="0 0 0"/>
+      <body name="head" pos="0.095 0 0.045">
+        <inertial pos="0.0664045 0 0.00202353" quat="0.502334 0.502334 -0.497655 0.497655" mass="0.219091" diaginertia="0.000411286 0.000341824 0.00021853"/>
+        <geom name="head_geom" size="0.065 0.06 0.05" pos="0.06 0 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+      </body>
+      <body name="fl_hip" pos="0 0.055 0">
+        <inertial pos="0.00058754 0.0411648 0.00208799" quat="0.873799 0.12676 -0.0373521 0.467988" mass="0.564105" diaginertia="0.000512999 0.000484157 0.000440154"/>
+        <joint name="fl_hip_abduction" pos="0 0 0" axis="1 0 0" limited="true" range="-0.785398 0.785398" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
+        <geom name="fl_hip_geom" size="0.04 0.055 0.04" pos="0 0.035 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+        <body name="fl_thigh" pos="0 0.07 0">
+          <inertial pos="0 0.0434052 -0.030583" quat="0.696816 -0.120195 0.120195 0.696816" mass="0.627025" diaginertia="0.00247922 0.00247216 0.000429803"/>
+          <joint name="fl_hip_pitch" pos="0 0 0" axis="0 1 0" limited="true" range="-2.0944 2.0944" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
+          <geom name="fl_thigh_geom" size="0.03 0.1" pos="0 0 -0.1" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+          <body name="fl_shank" pos="0 0 -0.2">
+            <inertial pos="0 0.0088131 -0.0897759" quat="0.997632 -0.0687752 0 0" mass="0.165103" diaginertia="0.00105517 0.00102819 6.71531e-05"/>
+            <joint name="fl_knee" pos="0 0 0" axis="0 -1 0" limited="true" range="0.349066 2.70526" armature="0.00675703" damping="0.15" frictionloss="0.3"/>
+            <geom name="fl_shank_geom" size="0.02 0.09" pos="0 0 -0.09" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+            <geom name="fl_foot" size="0.02" pos="0 0 -0.2" priority="1" friction="0.8" solref="0.01" density="0" rgba="0.12 0.12 0.12 1"/>
+            <site name="fl_foot_site" pos="0 0 -0.2"/>
+          </body>
+        </body>
+      </body>
+      <body name="fr_hip" pos="0 -0.055 0">
+        <inertial pos="0.00058754 -0.0411648 0.00208799" quat="0.467988 -0.0373521 0.12676 0.873799" mass="0.564105" diaginertia="0.000512999 0.000484157 0.000440154"/>
+        <joint name="fr_hip_abduction" pos="0 0 0" axis="1 0 0" limited="true" range="-0.785398 0.785398" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
+        <geom name="fr_hip_geom" size="0.04 0.055 0.04" pos="0 -0.035 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+        <body name="fr_thigh" pos="0 -0.07 0">
+          <inertial pos="0 -0.0434052 -0.030583" quat="0.696816 0.120195 -0.120195 0.696816" mass="0.627025" diaginertia="0.00247922 0.00247216 0.000429803"/>
+          <joint name="fr_hip_pitch" pos="0 0 0" axis="0 1 0" limited="true" range="-2.0944 2.0944" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
+          <geom name="fr_thigh_geom" size="0.03 0.1" pos="0 0 -0.1" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+          <body name="fr_shank" pos="0 0 -0.2">
+            <inertial pos="0 -0.0088131 -0.0897759" quat="0.997632 0.0687752 0 0" mass="0.165103" diaginertia="0.00105517 0.00102819 6.71531e-05"/>
+            <joint name="fr_knee" pos="0 0 0" axis="0 -1 0" limited="true" range="0.349066 2.70526" armature="0.00675703" damping="0.15" frictionloss="0.3"/>
+            <geom name="fr_shank_geom" size="0.02 0.09" pos="0 0 -0.09" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+            <geom name="fr_foot" size="0.02" pos="0 0 -0.2" priority="1" friction="0.8" solref="0.01" density="0" rgba="0.12 0.12 0.12 1"/>
+            <site name="fr_foot_site" pos="0 0 -0.2"/>
+          </body>
+        </body>
+      </body>
+      <body name="rl_hip" pos="-0.45 0.055 0">
+        <inertial pos="-0.00058754 0.0411648 0.00208799" quat="0.467988 0.0373521 -0.12676 0.873799" mass="0.564105" diaginertia="0.000512999 0.000484157 0.000440154"/>
+        <joint name="rl_hip_abduction" pos="0 0 0" axis="1 0 0" limited="true" range="-0.785398 0.785398" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
+        <geom name="rl_hip_geom" size="0.04 0.055 0.04" pos="0 0.035 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+        <body name="rl_thigh" pos="0 0.07 0">
+          <inertial pos="0 0.0434052 -0.030583" quat="0.696816 -0.120195 0.120195 0.696816" mass="0.627025" diaginertia="0.00247922 0.00247216 0.000429803"/>
+          <joint name="rl_hip_pitch" pos="0 0 0" axis="0 1 0" limited="true" range="-2.0944 2.0944" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
+          <geom name="rl_thigh_geom" size="0.03 0.1" pos="0 0 -0.1" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+          <body name="rl_shank" pos="0 0 -0.2">
+            <inertial pos="0 0.0088131 -0.0897759" quat="0.997632 -0.0687752 0 0" mass="0.165103" diaginertia="0.00105517 0.00102819 6.71531e-05"/>
+            <joint name="rl_knee" pos="0 0 0" axis="0 -1 0" limited="true" range="0.349066 2.70526" armature="0.00675703" damping="0.15" frictionloss="0.3"/>
+            <geom name="rl_shank_geom" size="0.02 0.09" pos="0 0 -0.09" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+            <geom name="rl_foot" size="0.02" pos="0 0 -0.2" priority="1" friction="0.8" solref="0.01" density="0" rgba="0.12 0.12 0.12 1"/>
+            <site name="rl_foot_site" pos="0 0 -0.2"/>
+          </body>
+        </body>
+      </body>
+      <body name="rr_hip" pos="-0.45 -0.055 0">
+        <inertial pos="-0.00058754 -0.0411648 0.00208799" quat="0.873799 -0.12676 0.0373521 0.467988" mass="0.564105" diaginertia="0.000512999 0.000484157 0.000440154"/>
+        <joint name="rr_hip_abduction" pos="0 0 0" axis="1 0 0" limited="true" range="-0.785398 0.785398" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
+        <geom name="rr_hip_geom" size="0.04 0.055 0.04" pos="0 -0.035 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+        <body name="rr_thigh" pos="0 -0.07 0">
+          <inertial pos="0 -0.0434052 -0.030583" quat="0.696816 0.120195 -0.120195 0.696816" mass="0.627025" diaginertia="0.00247922 0.00247216 0.000429803"/>
+          <joint name="rr_hip_pitch" pos="0 0 0" axis="0 1 0" limited="true" range="-2.0944 2.0944" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
+          <geom name="rr_thigh_geom" size="0.03 0.1" pos="0 0 -0.1" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+          <body name="rr_shank" pos="0 0 -0.2">
+            <inertial pos="0 -0.0088131 -0.0897759" quat="0.997632 0.0687752 0 0" mass="0.165103" diaginertia="0.00105517 0.00102819 6.71531e-05"/>
+            <joint name="rr_knee" pos="0 0 0" axis="0 -1 0" limited="true" range="0.349066 2.70526" armature="0.00675703" damping="0.15" frictionloss="0.3"/>
+            <geom name="rr_shank_geom" size="0.02 0.09" pos="0 0 -0.09" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+            <geom name="rr_foot" size="0.02" pos="0 0 -0.2" priority="1" friction="0.8" solref="0.01" density="0" rgba="0.12 0.12 0.12 1"/>
+            <site name="rr_foot_site" pos="0 0 -0.2"/>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="hip_front" body2="head"/>
+    <exclude body1="hip_front" body2="fl_hip"/>
+    <exclude body1="hip_front" body2="fl_thigh"/>
+    <exclude body1="hip_front" body2="fl_shank"/>
+    <exclude body1="hip_front" body2="fr_hip"/>
+    <exclude body1="hip_front" body2="fr_thigh"/>
+    <exclude body1="hip_front" body2="fr_shank"/>
+    <exclude body1="hip_front" body2="rl_hip"/>
+    <exclude body1="hip_front" body2="rl_thigh"/>
+    <exclude body1="hip_front" body2="rl_shank"/>
+    <exclude body1="hip_front" body2="rr_hip"/>
+    <exclude body1="hip_front" body2="rr_thigh"/>
+    <exclude body1="hip_front" body2="rr_shank"/>
+    <exclude body1="fl_hip" body2="fl_thigh"/>
+    <exclude body1="fl_hip" body2="fl_shank"/>
+    <exclude body1="fl_thigh" body2="fl_shank"/>
+    <exclude body1="fr_hip" body2="fr_thigh"/>
+    <exclude body1="fr_hip" body2="fr_shank"/>
+    <exclude body1="fr_thigh" body2="fr_shank"/>
+    <exclude body1="rl_hip" body2="rl_thigh"/>
+    <exclude body1="rl_hip" body2="rl_shank"/>
+    <exclude body1="rl_thigh" body2="rl_shank"/>
+    <exclude body1="rr_hip" body2="rr_thigh"/>
+    <exclude body1="rr_hip" body2="rr_shank"/>
+    <exclude body1="rr_thigh" body2="rr_shank"/>
+  </contact>
+
+  <actuator>
+    <general name="fl_hip_abduction" joint="fl_hip_abduction" ctrllimited="true" ctrlrange="-17 17" forcelimited="true" forcerange="-17 17"/>
+    <general name="fl_hip_pitch" joint="fl_hip_pitch" ctrllimited="true" ctrlrange="-17 17" forcelimited="true" forcerange="-17 17"/>
+    <general name="fl_knee" joint="fl_knee" ctrllimited="true" ctrlrange="-25.5 25.5" forcelimited="true" forcerange="-25.5 25.5"/>
+    <general name="fr_hip_abduction" joint="fr_hip_abduction" ctrllimited="true" ctrlrange="-17 17" forcelimited="true" forcerange="-17 17"/>
+    <general name="fr_hip_pitch" joint="fr_hip_pitch" ctrllimited="true" ctrlrange="-17 17" forcelimited="true" forcerange="-17 17"/>
+    <general name="fr_knee" joint="fr_knee" ctrllimited="true" ctrlrange="-25.5 25.5" forcelimited="true" forcerange="-25.5 25.5"/>
+    <general name="rl_hip_abduction" joint="rl_hip_abduction" ctrllimited="true" ctrlrange="-17 17" forcelimited="true" forcerange="-17 17"/>
+    <general name="rl_hip_pitch" joint="rl_hip_pitch" ctrllimited="true" ctrlrange="-17 17" forcelimited="true" forcerange="-17 17"/>
+    <general name="rl_knee" joint="rl_knee" ctrllimited="true" ctrlrange="-25.5 25.5" forcelimited="true" forcerange="-25.5 25.5"/>
+    <general name="rr_hip_abduction" joint="rr_hip_abduction" ctrllimited="true" ctrlrange="-17 17" forcelimited="true" forcerange="-17 17"/>
+    <general name="rr_hip_pitch" joint="rr_hip_pitch" ctrllimited="true" ctrlrange="-17 17" forcelimited="true" forcerange="-17 17"/>
+    <general name="rr_knee" joint="rr_knee" ctrllimited="true" ctrlrange="-25.5 25.5" forcelimited="true" forcerange="-25.5 25.5"/>
+  </actuator>
+
+  <sensor>
+    <gyro site="imu" name="imu_gyro"/>
+    <accelerometer site="imu" name="imu_acc"/>
+    <framequat objtype="site" objname="imu" name="imu_quat"/>
+    <jointpos joint="fl_hip_abduction" name="fl_hip_abduction_pos"/>
+    <jointvel joint="fl_hip_abduction" name="fl_hip_abduction_vel"/>
+
+    <actuatorfrc actuator="fl_hip_abduction" name="fl_hip_abduction_frc"/>
+    <jointpos joint="fl_hip_pitch" name="fl_hip_pitch_pos"/>
+    <jointvel joint="fl_hip_pitch" name="fl_hip_pitch_vel"/>
+
+    <actuatorfrc actuator="fl_hip_pitch" name="fl_hip_pitch_frc"/>
+    <jointpos joint="fl_knee" name="fl_knee_pos"/>
+    <jointvel joint="fl_knee" name="fl_knee_vel"/>
+
+    <actuatorfrc actuator="fl_knee" name="fl_knee_frc"/>
+    <jointpos joint="fr_hip_abduction" name="fr_hip_abduction_pos"/>
+    <jointvel joint="fr_hip_abduction" name="fr_hip_abduction_vel"/>
+
+    <actuatorfrc actuator="fr_hip_abduction" name="fr_hip_abduction_frc"/>
+    <jointpos joint="fr_hip_pitch" name="fr_hip_pitch_pos"/>
+    <jointvel joint="fr_hip_pitch" name="fr_hip_pitch_vel"/>
+
+    <actuatorfrc actuator="fr_hip_pitch" name="fr_hip_pitch_frc"/>
+    <jointpos joint="fr_knee" name="fr_knee_pos"/>
+    <jointvel joint="fr_knee" name="fr_knee_vel"/>
+
+    <actuatorfrc actuator="fr_knee" name="fr_knee_frc"/>
+    <jointpos joint="rl_hip_abduction" name="rl_hip_abduction_pos"/>
+    <jointvel joint="rl_hip_abduction" name="rl_hip_abduction_vel"/>
+
+    <actuatorfrc actuator="rl_hip_abduction" name="rl_hip_abduction_frc"/>
+    <jointpos joint="rl_hip_pitch" name="rl_hip_pitch_pos"/>
+    <jointvel joint="rl_hip_pitch" name="rl_hip_pitch_vel"/>
+
+    <actuatorfrc actuator="rl_hip_pitch" name="rl_hip_pitch_frc"/>
+    <jointpos joint="rl_knee" name="rl_knee_pos"/>
+    <jointvel joint="rl_knee" name="rl_knee_vel"/>
+
+    <actuatorfrc actuator="rl_knee" name="rl_knee_frc"/>
+    <jointpos joint="rr_hip_abduction" name="rr_hip_abduction_pos"/>
+    <jointvel joint="rr_hip_abduction" name="rr_hip_abduction_vel"/>
+
+    <actuatorfrc actuator="rr_hip_abduction" name="rr_hip_abduction_frc"/>
+    <jointpos joint="rr_hip_pitch" name="rr_hip_pitch_pos"/>
+    <jointvel joint="rr_hip_pitch" name="rr_hip_pitch_vel"/>
+
+    <actuatorfrc actuator="rr_hip_pitch" name="rr_hip_pitch_frc"/>
+    <jointpos joint="rr_knee" name="rr_knee_pos"/>
+    <jointvel joint="rr_knee" name="rr_knee_vel"/>
+
+    <actuatorfrc actuator="rr_knee" name="rr_knee_frc"/>
+    <contact geom1="hip_front_geom" data="force" reduce="netforce" name="hip_front_geom_contact"/>
+    <contact geom1="head_geom" data="force" reduce="netforce" name="head_geom_contact"/>
+    <contact geom1="fl_hip_geom" data="force" reduce="netforce" name="fl_hip_geom_contact"/>
+    <contact geom1="fl_thigh_geom" data="force" reduce="netforce" name="fl_thigh_geom_contact"/>
+    <contact geom1="fl_shank_geom" data="force" reduce="netforce" name="fl_shank_geom_contact"/>
+    <contact geom1="fl_foot" data="force" reduce="netforce" name="fl_foot_contact"/>
+    <contact geom1="fr_hip_geom" data="force" reduce="netforce" name="fr_hip_geom_contact"/>
+    <contact geom1="fr_thigh_geom" data="force" reduce="netforce" name="fr_thigh_geom_contact"/>
+    <contact geom1="fr_shank_geom" data="force" reduce="netforce" name="fr_shank_geom_contact"/>
+    <contact geom1="fr_foot" data="force" reduce="netforce" name="fr_foot_contact"/>
+    <contact geom1="rl_hip_geom" data="force" reduce="netforce" name="rl_hip_geom_contact"/>
+    <contact geom1="rl_thigh_geom" data="force" reduce="netforce" name="rl_thigh_geom_contact"/>
+    <contact geom1="rl_shank_geom" data="force" reduce="netforce" name="rl_shank_geom_contact"/>
+    <contact geom1="rl_foot" data="force" reduce="netforce" name="rl_foot_contact"/>
+    <contact geom1="rr_hip_geom" data="force" reduce="netforce" name="rr_hip_geom_contact"/>
+    <contact geom1="rr_thigh_geom" data="force" reduce="netforce" name="rr_thigh_geom_contact"/>
+    <contact geom1="rr_shank_geom" data="force" reduce="netforce" name="rr_shank_geom_contact"/>
+    <contact geom1="rr_foot" data="force" reduce="netforce" name="rr_foot_contact"/>
+  </sensor>
+
+  <keyframe>
+    <key name="home" qpos="0 0 0.300364 1 0 0 0 0 0.794125 1.58825 0 0.794125 1.58825 0 0.794125 1.58825 0 0.794125 1.58825"/>
+    <key name="crouch" qpos="0 0 0.228009 1 0 0 0 0 1.14412 2.03825 0 1.14412 2.03825 0 1.14412 2.03825 0 1.14412 2.03825"/>
+    <key name="lying" qpos="0 0 0.2 0 0.825336 0 -0.564642 0 0.2 0.4 0 0.2 0.4 0 0.2 0.4 0 0.2 0.4"/>
+  </keyframe>
+</mujoco>

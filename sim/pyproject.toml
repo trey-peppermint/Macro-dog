@@ -1,8 +1,44 @@
 [project]
 name = "macrodog-sim"
-version = "0.0.0"
-description = "Workspace member reserved for the MuJoCo model and training. Not implemented in this revision."
+version = "0.1.0"
+description = "MuJoCo model, velocity task, and ONNX export for Macro Dog."
 requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+    "macrodog-contract",
+    "mujoco>=3.11,<3.12",
+    "numpy>=1.26",
+    "onnx>=1.16",
+    "onnxruntime>=1.19",
+    "torch>=2.4",
+]
 
-[tool.uv]
-package = false
+[project.optional-dependencies]
+train = [
+    "mjlab==1.6.0",
+    "rsl-rl-lib==5.4.2",
+]
+
+[project.scripts]
+macrodog-build-mjcf = "macrodog_sim.model.build_mjcf:main"
+macrodog-smoke-train = "macrodog_sim.smoke:main"
+macrodog-export-onnx = "macrodog_sim.export_onnx:main"
+macrodog-play-onnx = "macrodog_sim.play_onnx:main"
+macrodog-eval-policy = "macrodog_sim.eval_policy:main"
+macrodog-view-model = "macrodog_sim.view_model:main"
+macrodog-sizing-report = "macrodog_sim.sizing:main"
+macrodog-train = "macrodog_sim.train:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/macrodog_sim"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["../tests/sim", "../tests/rl"]
+pythonpath = ["src"]

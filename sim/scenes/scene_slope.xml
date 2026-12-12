@@ -1,0 +1,8 @@
+<mujoco model="macro_dog_slope">
+  <include file="../robot.xml"/>
+  <option timestep="0.005" gravity="0.0 0.0 -9.81" integrator="implicitfast" cone="elliptic" iterations="10" ls_iterations="20"/>
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" directional="true"/>
+    <geom name="slope" type="plane" quat="0.99619470 0 0.08715574 0" size="6 6 0.1" friction="0.8 0.005 0.0001" solref="0.01 1.0" condim="3" contype="1" conaffinity="1"/>
+  </worldbody>
+</mujoco>

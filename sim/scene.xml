@@ -1,0 +1,15 @@
+<mujoco model="macro_dog_scene">
+  <include file="robot.xml"/>
+  <option timestep="0.005" gravity="0.0 0.0 -9.81" integrator="implicitfast" cone="elliptic" iterations="10" ls_iterations="20"/>
+  <visual>
+    <headlight ambient="0.4 0.4 0.4" diffuse="0.8 0.8 0.8"/>
+  </visual>
+  <asset>
+    <texture name="checker" type="2d" builtin="checker" width="512" height="512" rgb1="0.35 0.42 0.32" rgb2="0.22 0.26 0.2"/>
+    <material name="ground" texture="checker" texrepeat="8 8" reflectance="0.05"/>
+  </asset>
+  <worldbody>
+    <light pos="0 0 2.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" type="plane" size="8 8 0.1" material="ground" friction="0.8 0.005 0.0001" solref="0.01 1.0" condim="3" contype="1" conaffinity="1"/>
+  </worldbody>
+</mujoco>
