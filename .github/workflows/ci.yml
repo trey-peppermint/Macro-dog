@@ -1,0 +1,229 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CUDA_VISIBLE_DEVICES: ""
+  PYTEST_VERSION: "9.2.0"
+  RUFF_VERSION: "0.17.7"
+
+jobs:
+  changes:
+    name: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      runtime: ${{ steps.filter.outputs.runtime }}
+      sim: ${{ steps.filter.outputs.sim }}
+      rl: ${{ steps.filter.outputs.rl }}
+      cad: ${{ steps.filter.outputs.cad }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Fetch pull request base
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags origin ${{ github.event.pull_request.base.sha }}
+      - name: Select jobs
+        id: filter
+        env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          GITHUB_BEFORE: ${{ github.event.before }}
+        run: python .github/workflows/changed_paths.py
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Ruff
+        run: |
+          python -m pip install --disable-pip-version-check "ruff==${RUFF_VERSION}"
+          ruff check .
+          ruff format --check tests .github
+
+  compliance:
+    name: compliance
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Cross-cutting tests
+        run: |
+          python -m pip install --disable-pip-version-check "pytest==${PYTEST_VERSION}"
+          python -m pytest tests/compliance -m "not slow and not nightly and not hil"
+
+  runtime:
+    name: runtime
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Runtime and contract tests
+        run: |
+          python -m pip install --disable-pip-version-check "pytest==${PYTEST_VERSION}"
+          python .github/workflows/run_area.py runtime contract
+
+  runtime-arm:
+    name: runtime-arm
+    needs: changes
+    if: needs.changes.outputs.runtime == 'true'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Runtime and contract tests
+        run: |
+          python -m pip install --disable-pip-version-check "pytest==${PYTEST_VERSION}"
+          python .github/workflows/run_area.py runtime contract
+
+  sim:
+    name: sim
+    needs: changes
+    if: needs.changes.outputs.sim == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      MUJOCO_GL: osmesa
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Software rendering
+        run: |
+          if [ -d tests/sim ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libosmesa6
+          fi
+      - name: Sim tests
+        run: |
+          python -m pip install --disable-pip-version-check "pytest==${PYTEST_VERSION}"
+          python .github/workflows/run_area.py sim --path-also runtime contract
+
+  rl-smoke:
+    name: rl-smoke
+    needs: changes
+    if: needs.changes.outputs.rl == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MUJOCO_GL: osmesa
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Software rendering
+        run: |
+          if [ -d tests/rl ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends libosmesa6
+          fi
+      - name: CPU smoke tests
+        run: |
+          python -m pip install --disable-pip-version-check "pytest==${PYTEST_VERSION}"
+          python .github/workflows/run_area.py rl --path-also sim contract
+
+  cad:
+    name: cad
+    needs: changes
+    if: needs.changes.outputs.cad == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: CAD tests
+        run: |
+          python -m pip install --disable-pip-version-check "pytest==${PYTEST_VERSION}"
+          python .github/workflows/run_area.py cad --path-also contract
+
+  ci-ok:
+    name: ci-ok
+    needs: [changes, lint, compliance, runtime, runtime-arm, sim, rl-smoke, cad]
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Aggregate
+        env:
+          RESULT_CHANGES: ${{ needs.changes.result }}
+          RESULT_LINT: ${{ needs.lint.result }}
+          RESULT_COMPLIANCE: ${{ needs.compliance.result }}
+          RESULT_RUNTIME: ${{ needs.runtime.result }}
+          RESULT_RUNTIME_ARM: ${{ needs.runtime-arm.result }}
+          RESULT_SIM: ${{ needs.sim.result }}
+          RESULT_RL: ${{ needs.rl-smoke.result }}
+          RESULT_CAD: ${{ needs.cad.result }}
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+
+          names = [
+              "RESULT_CHANGES",
+              "RESULT_LINT",
+              "RESULT_COMPLIANCE",
+              "RESULT_RUNTIME",
+              "RESULT_RUNTIME_ARM",
+              "RESULT_SIM",
+              "RESULT_RL",
+              "RESULT_CAD",
+          ]
+          bad = []
+          for name in names:
+              result = os.environ[name]
+              print(f"{name}={result}")
+              if result not in {"success", "skipped"}:
+                  bad.append(f"{name}={result}")
+          if bad:
+              print("Failing jobs: " + ", ".join(bad))
+              sys.exit(1)
+          print("ci-ok")
+          PY

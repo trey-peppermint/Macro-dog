@@ -1,0 +1,23 @@
+# Build-time licence exceptions.
+#
+# Code, hardware, and documentation in this repository are Apache-2.0.
+# Anything installed on the robot stays permissive. A weak-copyleft tool is
+# allowed only when it is listed here, installed as an unmodified wheel on a
+# developer machine or in CI, never copied into the repository, and never
+# installed on the robot.
+
+[[exception]]
+id = "opencascade-build123d"
+name = "OpenCascade kernel used by build123d"
+spdx = "LGPL-2.1-only WITH OCCT-exception-1.0"
+scope = "build-time"
+ships_on_robot = false
+copied_into_repo = false
+packages = ["build123d", "cadquery-ocp-novtk"]
+reason = """
+build123d is Apache-2.0. It loads an unmodified OpenCascade kernel
+(LGPL-2.1-only with the Open CASCADE exception, SPDX OCCT-exception-1.0)
+from the cadquery-ocp-novtk wheel. That kernel is a build-time CAD tool for
+developer machines and CI. The runtime does not import it, the robot image
+does not install it, and the repository does not vendor it.
+"""

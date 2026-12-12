@@ -1,0 +1,21 @@
+# Root lint contract. Target Python 3.12. Rule set is ruff's default
+# (pycodestyle errors and pyflakes) so workstream code is not held to a
+# style list this file did not agree with them.
+
+target-version = "py312"
+line-length = 88
+
+extend-exclude = [
+  ".git",
+  ".venv",
+  "build",
+  "venv",
+]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+
+[format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
