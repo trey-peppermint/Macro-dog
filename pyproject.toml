@@ -1,0 +1,17 @@
+[project]
+name = "macro-dog"
+version = "0.1.0"
+description = "Macro Dog quadruped. The workspace root installs the shared contract."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = ["macrodog-contract"]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["contract", "cad", "sim", "runtime"]
+
+[tool.uv.sources]
+macrodog-contract = { workspace = true }

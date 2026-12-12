@@ -1,0 +1,8 @@
+[project]
+name = "macrodog-cad"
+version = "0.0.0"
+description = "Workspace member reserved for parametric CAD. No geometry in this revision."
+requires-python = ">=3.12,<3.13"
+
+[tool.uv]
+package = false

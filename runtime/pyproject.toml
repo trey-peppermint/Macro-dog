@@ -1,0 +1,8 @@
+[project]
+name = "macrodog-runtime"
+version = "0.0.0"
+description = "Workspace member reserved for the 50 Hz runtime. No control loop in this revision."
+requires-python = ">=3.12,<3.13"
+
+[tool.uv]
+package = false
