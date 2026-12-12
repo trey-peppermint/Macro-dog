@@ -5,37 +5,37 @@
 
   <worldbody>
     <body name="hip_front">
-      <inertial pos="-0.236321 0.00039993 0.00465221" quat="-0.000583292 0.706174 -0.001608 0.708036" mass="4.54209" diaginertia="0.125415 0.118395 0.0133787"/>
+      <inertial pos="-0.236832 -0.00024323 0.00500263" quat="0.00155053 0.70606 -0.000528159 0.70815" mass="4.34011" diaginertia="0.120551 0.113692 0.0131255"/>
       <joint name="root" type="free"/>
       <geom name="hip_front_geom" size="0.305 0.165 0.08" pos="-0.225 0 0.02" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
       <site name="imu" pos="0 0 0"/>
       <body name="head_yaw_link" pos="0.078 0 0.042">
-        <inertial pos="0.00078499 0.0238739 0.0398545" quat="0.691127 -0.276862 0.122721 0.656225" mass="0.0676483" diaginertia="2.99332e-05 2.5224e-05 1.72428e-05"/>
+        <inertial pos="0.00076459 0.0245865 0.0400794" quat="0.690148 -0.278055 0.126852 0.655965" mass="0.0682893" diaginertia="3.06958e-05 2.59574e-05 1.75668e-05"/>
         <geom name="head_yaw_link_geom" size="0.025 0.015 0.02" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
         <body name="head_pitch_link">
-          <inertial pos="0.0158592 0 0.0421916" quat="0.500918 0.49908 0.49908 0.500918" mass="0.0632752" diaginertia="1.741e-05 1.307e-05 1.035e-05"/>
+          <inertial pos="0.0160141 -2.484e-05 0.0434892" quat="0.498606 0.500692 0.497706 0.502979" mass="0.0596377" diaginertia="1.74902e-05 1.34098e-05 1.029e-05"/>
           <joint name="head_yaw" pos="0 0 0" axis="0 0 1" limited="true" range="-1.309 1.309" armature="5e-05" damping="0.05" frictionloss="0.05"/>
           <geom name="head_pitch_link_geom" size="0.025 0.015 0.02" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
           <body name="head_roll_link">
-            <inertial pos="0.0620743 0 0.0433606" quat="0.499438 0.500561 0.500561 0.499438" mass="0.0742282" diaginertia="1.961e-05 1.649e-05 1.204e-05"/>
+            <inertial pos="0.0619417 0.00062215 0.042" quat="0.498876 0.498876 0.501121 0.501121" mass="0.0578109" diaginertia="1.56601e-05 1.328e-05 8.97987e-06"/>
             <joint name="head_pitch" pos="0 0 0" axis="0 1 0" limited="true" range="-0.698132 0.959931" armature="5e-05" damping="0.05" frictionloss="0.05"/>
             <geom name="head_roll_link_geom" size="0.025 0.015 0.02" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
             <body name="head">
-              <inertial pos="0.138138 -1e-08 0.00396373" quat="0 0.70381 0 0.710388" mass="0.359895" diaginertia="0.000299363 0.00026368 0.000144557"/>
+              <inertial pos="0.115386 0.0046503 0.00879765" quat="0.0752248 0.826143 0.0735309 0.553554" mass="0.465509" diaginertia="0.00110253 0.000801267 0.000637963"/>
               <joint name="head_roll" pos="0 0 0" axis="1 0 0" limited="true" range="-0.698132 0.698132" armature="5e-05" damping="0.05" frictionloss="0.05"/>
               <geom name="head_geom" size="0.025 0.045 0.03" pos="0.12 0 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
-              <body name="ear_left" pos="0.148 0.036 0.03">
-                <inertial pos="0 0.00137755 0.00490621" quat="0.70391 -0.0671633 0.0671633 0.70391" mass="0.00118349" diaginertia="7.19258e-08 6e-08 1.80742e-08"/>
+              <body name="ear_left" pos="0.096 0.054 0.052">
+                <inertial pos="0 0.00734308 0.0262672" quat="0.993685 -0.112203 0 0" mass="0.00373061" diaginertia="1.76e-06 1.73006e-06 1.19938e-07"/>
                 <joint name="ear_left" pos="0 0 0" axis="1 0 0" limited="true" range="-1.5708 1.5708" armature="5e-05" damping="0.02" frictionloss="0.02"/>
-                <geom name="ear_left_geom" size="0.008 0.006 0.012" pos="0 0.006 0.012" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+                <geom name="ear_left_geom" size="0.014 0.013 0.028" pos="0 0.011 0.026" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
               </body>
-              <body name="ear_right" pos="0.148 -0.036 0.03">
-                <inertial pos="0 -0.00137755 0.00490621" quat="0.70391 0.0671633 -0.0671633 0.70391" mass="0.00118349" diaginertia="7.19258e-08 6e-08 1.80742e-08"/>
+              <body name="ear_right" pos="0.096 -0.054 0.052">
+                <inertial pos="0 -0.00734308 0.0262672" quat="0.993685 0.112203 0 0" mass="0.00373061" diaginertia="1.76e-06 1.73006e-06 1.19938e-07"/>
                 <joint name="ear_right" pos="0 0 0" axis="1 0 0" limited="true" range="-1.5708 1.5708" armature="5e-05" damping="0.02" frictionloss="0.02"/>
-                <geom name="ear_right_geom" size="0.008 0.006 0.012" pos="0 -0.006 0.012" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
+                <geom name="ear_right_geom" size="0.014 0.013 0.028" pos="0 -0.011 0.026" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
               </body>
               <body name="jaw" pos="0.1 0 -0.018">
-                <inertial pos="0.0489478 0 0" mass="0.00491926" diaginertia="7e-08 5.08e-06 5.13e-06"/>
+                <inertial pos="0.0431334 0 0" mass="0.00515973" diaginertia="1.2e-07 5.9e-06 5.99e-06"/>
                 <joint name="jaw" pos="0 0 0" axis="0 1 0" limited="true" range="0 0.785398" armature="5e-05" damping="0.03" frictionloss="0.03"/>
                 <geom name="jaw_geom" size="0.044 0.008 0.004" pos="0.044 0 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
               </body>
@@ -44,15 +44,15 @@
         </body>
       </body>
       <body name="fl_hip" pos="0 0.055 0">
-        <inertial pos="0.0005784 0.0408251 0.00206507" quat="0.845233 0.103205 -0.0386085 0.522913" mass="0.573024" diaginertia="0.000526406 0.000493181 0.000447533"/>
+        <inertial pos="-0.00118067 0.0908374 0.00048309" quat="0.86974 0.330889 0.260341 -0.257462" mass="0.573099" diaginertia="0.000723574 0.000671719 0.000535937"/>
         <joint name="fl_hip_abduction" pos="0 0 0" axis="1 0 0" limited="true" range="-0.785398 0.785398" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
         <geom name="fl_hip_geom" size="0.04 0.055 0.04" pos="0 0.035 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
         <body name="fl_thigh" pos="0 0.07 0">
-          <inertial pos="0 0.0452342 -0.0263641" quat="0.696495 -0.122045 0.122045 0.696495" mass="0.60536" diaginertia="0.00225681 0.00222566 0.000388641"/>
+          <inertial pos="0 0.0894789 -0.0226949" quat="0.96397 -0.266011 0 0" mass="0.591714" diaginertia="0.00223399 0.00214541 0.000502748"/>
           <joint name="fl_hip_pitch" pos="0 0 0" axis="0 1 0" limited="true" range="-2.0944 2.0944" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
           <geom name="fl_thigh_geom" size="0.03 0.1" pos="0 0 -0.1" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
           <body name="fl_shank" pos="0 0 -0.2">
-            <inertial pos="0 0.00889484 -0.0860544" quat="0.997517 -0.0704331 0 0" mass="0.163585" diaginertia="0.00097554 0.00095268 5.26796e-05"/>
+            <inertial pos="-0.00010074 0.00948243 -0.0819293" quat="0.997464 -0.0707673 -0.000212402 0.00761445" mass="0.165222" diaginertia="0.000993637 0.00097029 5.17822e-05"/>
             <joint name="fl_knee" pos="0 0 0" axis="0 -1 0" limited="true" range="0.349066 2.70526" armature="0.00675703" damping="0.15" frictionloss="0.3"/>
             <geom name="fl_shank_geom" size="0.02 0.09" pos="0 0 -0.09" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
             <geom name="fl_foot" size="0.02" pos="0 0 -0.2" priority="1" friction="0.8" solref="0.01" density="0" rgba="0.12 0.12 0.12 1"/>
@@ -61,15 +61,15 @@
         </body>
       </body>
       <body name="fr_hip" pos="0 -0.055 0">
-        <inertial pos="0.0005784 -0.0408251 0.00206507" quat="0.522913 -0.0386085 0.103205 0.845233" mass="0.573024" diaginertia="0.000526406 0.000493181 0.000447533"/>
+        <inertial pos="-0.00118067 -0.0908374 0.00048309" quat="0.330889 0.86974 0.257462 -0.260341" mass="0.573099" diaginertia="0.000723574 0.000671719 0.000535937"/>
         <joint name="fr_hip_abduction" pos="0 0 0" axis="1 0 0" limited="true" range="-0.785398 0.785398" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
         <geom name="fr_hip_geom" size="0.04 0.055 0.04" pos="0 -0.035 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
         <body name="fr_thigh" pos="0 -0.07 0">
-          <inertial pos="0 -0.0452342 -0.0263641" quat="0.696495 0.122045 -0.122045 0.696495" mass="0.60536" diaginertia="0.00225681 0.00222566 0.000388641"/>
+          <inertial pos="0 -0.0894789 -0.0226949" quat="0.96397 0.266011 0 0" mass="0.591714" diaginertia="0.00223399 0.00214541 0.000502748"/>
           <joint name="fr_hip_pitch" pos="0 0 0" axis="0 1 0" limited="true" range="-2.0944 2.0944" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
           <geom name="fr_thigh_geom" size="0.03 0.1" pos="0 0 -0.1" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
           <body name="fr_shank" pos="0 0 -0.2">
-            <inertial pos="0 -0.00889484 -0.0860544" quat="0.997517 0.0704331 0 0" mass="0.163585" diaginertia="0.00097554 0.00095268 5.26796e-05"/>
+            <inertial pos="-0.00010074 -0.00948243 -0.0819293" quat="0.997464 0.0707673 -0.000212402 -0.00761445" mass="0.165222" diaginertia="0.000993637 0.00097029 5.17822e-05"/>
             <joint name="fr_knee" pos="0 0 0" axis="0 -1 0" limited="true" range="0.349066 2.70526" armature="0.00675703" damping="0.15" frictionloss="0.3"/>
             <geom name="fr_shank_geom" size="0.02 0.09" pos="0 0 -0.09" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
             <geom name="fr_foot" size="0.02" pos="0 0 -0.2" priority="1" friction="0.8" solref="0.01" density="0" rgba="0.12 0.12 0.12 1"/>
@@ -78,15 +78,15 @@
         </body>
       </body>
       <body name="rl_hip" pos="-0.45 0.055 0">
-        <inertial pos="-0.0005784 0.0408251 0.00206507" quat="0.522913 0.0386085 -0.103205 0.845233" mass="0.573024" diaginertia="0.000526406 0.000493181 0.000447533"/>
+        <inertial pos="-0.00178658 0.0902854 0.00047808" quat="0.83589 0.405891 0.207337 -0.305862" mass="0.576607" diaginertia="0.000765474 0.000665778 0.000558327"/>
         <joint name="rl_hip_abduction" pos="0 0 0" axis="1 0 0" limited="true" range="-0.785398 0.785398" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
         <geom name="rl_hip_geom" size="0.04 0.055 0.04" pos="0 0.035 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
         <body name="rl_thigh" pos="0 0.07 0">
-          <inertial pos="0 0.0452342 -0.0263641" quat="0.696495 -0.122045 0.122045 0.696495" mass="0.60536" diaginertia="0.00225681 0.00222566 0.000388641"/>
+          <inertial pos="0 0.0894789 -0.0226949" quat="0.96397 -0.266011 0 0" mass="0.591714" diaginertia="0.00223399 0.00214541 0.000502748"/>
           <joint name="rl_hip_pitch" pos="0 0 0" axis="0 1 0" limited="true" range="-2.0944 2.0944" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
           <geom name="rl_thigh_geom" size="0.03 0.1" pos="0 0 -0.1" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
           <body name="rl_shank" pos="0 0 -0.2">
-            <inertial pos="0 0.00889484 -0.0860544" quat="0.997517 -0.0704331 0 0" mass="0.163585" diaginertia="0.00097554 0.00095268 5.26796e-05"/>
+            <inertial pos="-0.00010074 0.00948243 -0.0819293" quat="0.997464 -0.0707673 -0.000212402 0.00761445" mass="0.165222" diaginertia="0.000993637 0.00097029 5.17822e-05"/>
             <joint name="rl_knee" pos="0 0 0" axis="0 -1 0" limited="true" range="0.349066 2.70526" armature="0.00675703" damping="0.15" frictionloss="0.3"/>
             <geom name="rl_shank_geom" size="0.02 0.09" pos="0 0 -0.09" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
             <geom name="rl_foot" size="0.02" pos="0 0 -0.2" priority="1" friction="0.8" solref="0.01" density="0" rgba="0.12 0.12 0.12 1"/>
@@ -95,15 +95,15 @@
         </body>
       </body>
       <body name="rr_hip" pos="-0.45 -0.055 0">
-        <inertial pos="-0.0005784 -0.0408251 0.00206507" quat="0.845233 -0.103205 0.0386085 0.522913" mass="0.573024" diaginertia="0.000526406 0.000493181 0.000447533"/>
+        <inertial pos="-0.00178658 -0.0902854 0.00047808" quat="0.405891 0.83589 0.305862 -0.207337" mass="0.576607" diaginertia="0.000765474 0.000665778 0.000558327"/>
         <joint name="rr_hip_abduction" pos="0 0 0" axis="1 0 0" limited="true" range="-0.785398 0.785398" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
         <geom name="rr_hip_geom" size="0.04 0.055 0.04" pos="0 -0.035 0" type="box" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
         <body name="rr_thigh" pos="0 -0.07 0">
-          <inertial pos="0 -0.0452342 -0.0263641" quat="0.696495 0.122045 -0.122045 0.696495" mass="0.60536" diaginertia="0.00225681 0.00222566 0.000388641"/>
+          <inertial pos="0 -0.0894789 -0.0226949" quat="0.96397 0.266011 0 0" mass="0.591714" diaginertia="0.00223399 0.00214541 0.000502748"/>
           <joint name="rr_hip_pitch" pos="0 0 0" axis="0 1 0" limited="true" range="-2.0944 2.0944" armature="0.00300313" damping="0.1" frictionloss="0.2"/>
           <geom name="rr_thigh_geom" size="0.03 0.1" pos="0 0 -0.1" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
           <body name="rr_shank" pos="0 0 -0.2">
-            <inertial pos="0 -0.00889484 -0.0860544" quat="0.997517 0.0704331 0 0" mass="0.163585" diaginertia="0.00097554 0.00095268 5.26796e-05"/>
+            <inertial pos="-0.00010074 -0.00948243 -0.0819293" quat="0.997464 0.0707673 -0.000212402 -0.00761445" mass="0.165222" diaginertia="0.000993637 0.00097029 5.17822e-05"/>
             <joint name="rr_knee" pos="0 0 0" axis="0 -1 0" limited="true" range="0.349066 2.70526" armature="0.00675703" damping="0.15" frictionloss="0.3"/>
             <geom name="rr_shank_geom" size="0.02 0.09" pos="0 0 -0.09" type="capsule" friction="0.8" solref="0.01" density="0" rgba="0.55 0.58 0.6 1"/>
             <geom name="rr_foot" size="0.02" pos="0 0 -0.2" priority="1" friction="0.8" solref="0.01" density="0" rgba="0.12 0.12 0.12 1"/>

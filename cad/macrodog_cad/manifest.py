@@ -179,7 +179,7 @@ def _collision(robot, link: str) -> list[dict[str, Any]]:
         return [{"type": "box", "size_m": [0.088, 0.016, 0.008], "origin_xyz_m": [0.044, 0.0, 0.0]}]
     if link in {"ear_left", "ear_right"}:
         sign = 1.0 if link.endswith("left") else -1.0
-        return [{"type": "box", "size_m": [0.016, 0.012, 0.024], "origin_xyz_m": [0.0, _num(sign * 0.006), 0.012]}]
+        return [{"type": "box", "size_m": [0.028, 0.026, 0.056], "origin_xyz_m": [0.0, _num(sign * 0.011), 0.026]}]
     if link.endswith("_thigh"):
         return [
             {

@@ -33,19 +33,31 @@ _WATCH = (
     "ear_right",
     "ear_servo_left",
     "ear_servo_right",
+    "chin_bumper",
+    "camera_bezel",
+    "speaker_grille",
+    "jaw_horn",
+    "jaw_pad",
+    "ear_horn_left",
+    "ear_horn_right",
 )
 
-# Head, neck, jaw, ears, and the torso. Legs stay out of this graph.
-_GRAPH_LINKS = frozenset({
-    "hip_front",
-    "head_yaw_link",
-    "head_pitch_link",
-    "head_roll_link",
-    "head",
-    "jaw",
-    "ear_left",
-    "ear_right",
-})
+# Devices that must sit in separate bays. Mounts may be closer; these may not.
+_BAY = (
+    "camera",
+    "camera_bezel",
+    "eye_left",
+    "eye_right",
+    "speaker",
+    "amplifier",
+    "microphone",
+    "ear_servo_left",
+    "ear_servo_right",
+    "jaw_servo",
+)
+# Jaw parts that sweep through the mouth. Face cosmetics must stay 0.5 mm clear.
+_JAW_SWEEP = ("jaw_beam", "jaw_pad", "jaw_barrel")
+_JAW_FACE = ("speaker_grille", "chin_bumper", "camera_bezel")
 
 # A part farther than this from every other in-scope part is floating.
 _FLOAT_MM = 0.5
@@ -104,7 +116,9 @@ def problems(model: RobotModel) -> list[str]:
             found.append(f"{part.name} wall {part.wall_mm} mm is outside 2.5 to 3.0")
     found.extend(_mate_problems(model))
     found.extend(_vent_problems(model))
-    found.extend(_graph_problems(model))
+    found.extend(_assembly_problems(model))
+    found.extend(_bay_problems(model))
+    found.extend(_jaw_clearance(model))
     found.extend(_range_problems(model))
     return found
 
@@ -116,8 +130,14 @@ def _mate_problems(model: RobotModel) -> list[str]:
     origin = _origin(model)
     pairs = (
         ("jaw_barrel", "head_skull"),
+        ("jaw_horn", "jaw_barrel"),
+        ("jaw_horn", "jaw_servo"),
         ("ear_left", "head_skull"),
         ("ear_right", "head_skull"),
+        ("ear_horn_left", "ear_left"),
+        ("ear_horn_left", "ear_servo_left"),
+        ("ear_horn_right", "ear_right"),
+        ("ear_horn_right", "ear_servo_right"),
         ("head_pitch_servo", "yaw_ring"),
         ("roll_bracket", "head_pitch_servo"),
         ("head_roll_servo", "roll_bracket"),
@@ -156,14 +176,29 @@ def _vent_problems(model: RobotModel) -> list[str]:
     return found
 
 
-def _graph_problems(model: RobotModel) -> list[str]:
-    """One connected component across the head, neck, jaw, ears, and torso."""
+def _placed(model: RobotModel, pose: dict | None = None):
+    """Every solid in the assembled pose. ``pose`` overrides joint angles in radians."""
 
-    parts = [part for part in model.parts if part.link in _GRAPH_LINKS]
-    origin = _origin(model)
-    lookup = {part.name: part for part in model.parts}
-    placed = [_world(lookup, part.name, origin) for part in parts]
-    boxes = [_box(solid) for solid in placed]
+    from macrodog_cad.model import link_location
+
+    placed = []
+    boxes = []
+    for part in model.parts:
+        solid = link_location(model.params, part.link, pose) * part.solid
+        placed.append(solid)
+        boxes.append(_box(solid))
+    return placed, boxes
+
+
+def _assembly_problems(model: RobotModel) -> list[str]:
+    """One connected robot, and no shared volume except the visor flange.
+
+    Close pairs are unioned first, so a part that is already tied in is not
+    measured against the rest of its component. Overlaps still are.
+    """
+
+    parts = list(model.parts)
+    placed, boxes = _placed(model)
     parent = list(range(len(parts)))
 
     def find(index: int) -> int:
@@ -172,46 +207,104 @@ def _graph_problems(model: RobotModel) -> list[str]:
             index = parent[index]
         return index
 
-    recorded: dict[tuple[int, int], float] = {}
-    for i, left in enumerate(placed):
-        for j in range(i + 1, len(placed)):
+    candidates = []
+    for i in range(len(parts)):
+        for j in range(i + 1, len(parts)):
             separation = _box_gap(boxes[i], boxes[j])
-            if separation > _FLOAT_MM + 0.05:
-                recorded[(i, j)] = separation
-                continue
-            gap = float(left.distance(placed[j]))
-            recorded[(i, j)] = gap
-            if gap <= _FLOAT_MM:
-                parent[find(i)] = find(j)
+            if separation <= _FLOAT_MM + 0.05:
+                candidates.append((separation, i, j))
+    candidates.sort()
+    nearest: dict[tuple[int, int], float] = {}
+    overlaps: list[str] = []
+    for separation, i, j in candidates:
+        same = find(i) == find(j)
+        if same and separation > 0.0:
+            continue
+        gap = float(placed[i].distance(placed[j]))
+        pair = (i, j)
+        nearest[pair] = gap
+        if gap <= _FLOAT_MM:
+            parent[find(i)] = find(j)
+        if separation > 0.0 or gap > 0.0:
+            continue
+        names = {parts[i].name, parts[j].name}
+        if names == {"head_shell", "visor"}:
+            continue
+        volume = _overlap_mm3(placed[i], placed[j])
+        if volume > 1.0:
+            overlaps.append(
+                f"{parts[i].name} overlaps {parts[j].name} by {volume:.1f} mm^3"
+            )
 
     groups: dict[int, list[int]] = {}
     for index in range(len(parts)):
         groups.setdefault(find(index), []).append(index)
-    if len(groups) <= 1:
-        return []
-    found = [f"assembly graph has {len(groups)} components, expected 1"]
-    main = max(groups, key=lambda key: len(groups[key]))
-    for key, members in groups.items():
-        if key == main:
-            continue
-        outside = [index for index in range(len(parts)) if find(index) != key]
-        candidates = []
-        for index in members:
-            for other in outside:
-                pair = (index, other) if index < other else (other, index)
-                candidates.append((recorded[pair], index, other))
-        candidates.sort()
-        best_gap = float("inf")
-        best_pair = (members[0], outside[0])
-        for _estimate, index, other in candidates[:6]:
-            gap = float(placed[index].distance(placed[other]))
-            if gap < best_gap:
-                best_gap = gap
-                best_pair = (index, other)
-        left, right = best_pair
-        found.append(
-            f"{parts[left].name} is {best_gap:.2f} mm from {parts[right].name}"
-        )
+    found: list[str] = []
+    if len(groups) > 1:
+        found.append(f"assembly graph has {len(groups)} components, expected 1")
+        main = max(groups, key=lambda key: len(groups[key]))
+        for key, members in groups.items():
+            if key == main:
+                continue
+            outside = [index for index in range(len(parts)) if find(index) != key]
+            best_gap = float("inf")
+            best_pair = (members[0], outside[0])
+            for index in members:
+                for other in outside:
+                    pair = (index, other) if index < other else (other, index)
+                    gap = nearest.get(pair)
+                    if gap is None:
+                        gap = _box_gap(boxes[index], boxes[other])
+                    if gap < best_gap:
+                        best_gap = gap
+                        best_pair = (index, other)
+            left, right = best_pair
+            if (left, right) not in nearest and (right, left) not in nearest:
+                best_gap = float(placed[left].distance(placed[right]))
+            found.append(
+                f"{parts[left].name} is {best_gap:.2f} mm from {parts[right].name}"
+            )
+    found.extend(overlaps)
+    return found
+
+
+def _bay_problems(model: RobotModel) -> list[str]:
+    """Camera, eyes, speaker, amp, mic, and the ear/jaw servos stay 0.5 mm apart."""
+
+    parts = {part.name: part for part in model.parts}
+    origin = _origin(model)
+    placed = {name: _world(parts, name, origin) for name in _BAY if name in parts}
+    names = list(placed)
+    found = []
+    for index, left in enumerate(names):
+        for right in names[index + 1 :]:
+            gap = float(placed[left].distance(placed[right]))
+            if gap < 0.5:
+                found.append(f"{left} to {right} is {gap:.3f} mm, bays need >= 0.5 mm")
+    return found
+
+
+def _jaw_clearance(model: RobotModel) -> list[str]:
+    """Closed through fully open, the jaw stays 0.5 mm off the mouth cosmetics."""
+
+    from macrodog_cad.model import link_location
+
+    wanted = set(_JAW_SWEEP) | set(_JAW_FACE)
+    parts = [part for part in model.parts if part.name in wanted]
+    found = []
+    for deg in (0.0, 15.0, 30.0, 45.0):
+        pose = {"jaw": math.radians(deg)}
+        placed = {
+            part.name: link_location(model.params, part.link, pose) * part.solid
+            for part in parts
+        }
+        for jaw in _JAW_SWEEP:
+            for face in _JAW_FACE:
+                gap = float(placed[jaw].distance(placed[face]))
+                if gap < 0.5:
+                    found.append(
+                        f"jaw {deg:.0f} deg: {jaw} to {face} is {gap:.3f} mm, need >= 0.5 mm"
+                    )
     return found
 
 
@@ -250,10 +343,13 @@ def _range_problems(model: RobotModel) -> list[str]:
     found: list[str] = []
     for label, pose in poses:
         placed = {name: _world(parts, name, origin, **pose) for name in _WATCH if name in parts}
+        boxes = {name: _box(solid) for name, solid in placed.items()}
         names = list(placed)
         for index, left in enumerate(names):
             for right in names[index + 1 :]:
                 if parts[left].link == parts[right].link:
+                    continue
+                if _box_gap(boxes[left], boxes[right]) >= 0.15:
                     continue
                 gap = float(placed[left].distance(placed[right]))
                 if gap < 0.15:
