@@ -1,0 +1,13 @@
+[Unit]
+Description=Macro Dog SocketCAN bring-up
+Before=macrodog-control.service
+# Signal only. Motor power stays on the central PDB.
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=-/etc/macrodog-can.env
+ExecStart=/usr/local/sbin/macrodog-can-setup
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,74 @@
+# Cutoff timings and margins. Joint ranges and pack voltages are not here:
+# ranges come from params/robot.toml, and warn_v / trip_v come from the
+# battery table via load_robot().
+
+soft_margin_rad = 0.05
+tilt_rad = 1.0471975512
+speed_trip_factor = 1.15
+max_target_rate_rad_s = 15.0
+action_sanity_abs = 10.0
+action_clip = 1.0
+
+[over_current]
+limit_a = 14.0
+hold_s = 0.10
+torque_constant_nm_per_a = 1.22
+pack_trip_a = 40.0
+
+[over_temperature]
+warn_c = 80.0
+trip_c = 100.0
+
+[comms]
+actuator_timeout_ticks = 3
+imu_timeout_ticks = 2
+
+[teleop]
+zero_velocity_s = 0.3
+stand_s = 2.0
+
+[loop]
+late_tick_s = 0.001
+consecutive_late_ticks = 3
+fatal_overrun_s = 0.040
+
+[watchdog]
+timeout_s = 0.10
+
+[damping]
+kd = 2.0
+fault_ticks = 25
+
+[stand]
+duration_s = 2.0
+kp = 40.0
+kd = 1.5
+arrive_tol_rad = 0.08
+
+[policy_gains]
+kp = 40.0
+kd = 1.5
+walk_ramp_s = 0.20
+max_kp = 500.0
+max_kd = 50.0
+
+[calibrate]
+kp = 8.0
+kd = 0.4
+jog_rad = 0.08
+ticks_per_joint = 3
+
+[sit]
+knee_extra_rad = 0.40
+hip_pitch_extra_rad = 0.30
+
+[still]
+gyro_rad_s = 0.20
+joint_rad_s = 0.30
+hold_s = 0.40
+
+[gait]
+stand_hz = 0.0
+walk_hz = 1.5
+trot_hz = 2.5
+gallop_hz = 3.5

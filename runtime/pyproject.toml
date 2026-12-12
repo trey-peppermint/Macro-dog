@@ -1,8 +1,44 @@
 [project]
 name = "macrodog-runtime"
-version = "0.0.0"
-description = "Workspace member reserved for the 50 Hz runtime. No control loop in this revision."
+version = "0.1.0"
+description = "50 Hz onboard locomotion runtime for Macro Dog."
 requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+    "macrodog-contract",
+    "numpy>=1.26,<3",
+    "onnxruntime>=1.18,<2",
+    "mcap>=1.1,<2",
+]
+
+[project.optional-dependencies]
+sim = ["mujoco>=3.1,<4"]
+teleop = ["evdev>=1.6,<2"]
+dev = ["pytest>=8.0", "onnx>=1.16"]
+
+[project.scripts]
+macrodog = "macrodog_runtime.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
 [tool.uv]
-package = false
+package = true
+
+[tool.uv.sources]
+macrodog-contract = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+only-include = ["src/macrodog_runtime"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""
+
+[tool.pytest.ini_options]
+testpaths = ["../tests/runtime"]
+pythonpath = ["src", "../contract/src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
