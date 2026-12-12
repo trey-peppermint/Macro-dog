@@ -41,6 +41,7 @@ class MockPower:
         self.stale_s = 0.0
         self.healthy = True
         self.topology = "central_star"
+        self.estop_latched = False
 
     def read(self, now_s: float) -> PowerSample:
         return PowerSample(
@@ -49,4 +50,5 @@ class MockPower:
             timestamp_s=now_s - self.stale_s,
             healthy=self.healthy,
             topology=self.topology,
+            estop_latched=self.estop_latched,
         )

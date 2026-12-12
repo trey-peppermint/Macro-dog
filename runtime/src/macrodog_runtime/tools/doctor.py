@@ -26,7 +26,7 @@ def run_doctor(app: ControlApp) -> list[Check]:
     return [
         Check(
             "observation",
-            obs.size == 53 and obs.version == 1 and obs.terms[0].name == "base_ang_vel",
+            obs.size == 71 and obs.version == 2 and obs.terms[0].name == "base_ang_vel",
             f"{obs.size} values at {obs.control_hz:g} Hz",
         ),
         Check(
@@ -64,7 +64,7 @@ def run_doctor(app: ControlApp) -> list[Check]:
         ),
         Check(
             "outside-policy",
-            outside == {"head", "visor", "ear_fins", "tail", "camera"},
+            outside == set(robot.policy.outside_policy) and "jaw" in outside and "camera" in outside,
             ",".join(robot.policy.outside_policy),
         ),
         Check(

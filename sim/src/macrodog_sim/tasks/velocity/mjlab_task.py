@@ -152,10 +152,29 @@ def actor_observation(env) -> torch.Tensor:
         "pose_cmd": command[:, 3:5],
         "gait_cmd": command[:, 5:9],
         "gait_clock": command[:, 9:11],
-        "joint_pos": robot.data.joint_pos - robot.data.default_joint_pos,
-        "joint_vel": robot.data.joint_vel,
         "last_action": env.action_manager.action,
     }
+    # MJCF depth-first order is the head bus, then the 12 leg joints.
+    # Head terms are relative to the parameter-file default. The per-env
+    # default_joint_pos is the held target, so it is not the baseline.
+    spec = load_robot()
+    q = robot.data.joint_pos - robot.data.default_joint_pos
+    qd = robot.data.joint_vel
+    n_leg = len(spec.joint_names)
+    n_head = len(spec.head_joint_names)
+    if q.shape[-1] == n_leg + n_head:
+        nominal = torch.tensor(
+            [spec.head_joint_spec(name).default_rad for name in spec.head_joint_names],
+            device=q.device,
+            dtype=q.dtype,
+        )
+        terms["head_joint_pos"] = robot.data.joint_pos[..., :n_head] - nominal
+        terms["head_joint_vel"] = qd[..., :n_head]
+        terms["head_joint_target"] = robot.data.default_joint_pos[..., :n_head] - nominal
+        q = robot.data.joint_pos[..., n_head:] - robot.data.default_joint_pos[..., n_head:]
+        qd = qd[..., n_head:]
+    terms["joint_pos"] = q
+    terms["joint_vel"] = qd
     return torch.cat([terms[term.name] for term in layout.terms], dim=-1)
 
 
@@ -223,6 +242,26 @@ def termination_penalty(env) -> torch.Tensor:
     return fallen.float()
 
 
+def randomize_head_pose(env, env_ids) -> None:
+    """Hold a new head, ear, and jaw pose each episode. Legs are untouched."""
+
+    spec = load_robot()
+    asset = env.scene["robot"]
+    if env_ids is None:
+        env_ids = torch.arange(env.num_envs, device=env.device)
+    joint_ids, _ = asset.find_joints(list(spec.head_joint_names), preserve_order=True)
+    lower = torch.tensor(
+        [spec.head_joint_spec(name).lower_rad for name in spec.head_joint_names],
+        device=env.device,
+    )
+    upper = torch.tensor(
+        [spec.head_joint_spec(name).upper_rad for name in spec.head_joint_names],
+        device=env.device,
+    )
+    sample = lower + (upper - lower) * torch.rand((len(env_ids), len(joint_ids)), device=env.device)
+    asset.data.default_joint_pos[env_ids[:, None], joint_ids] = sample
+
+
 def randomize_bus_voltage(env, env_ids, voltage_range: tuple[float, float], nominal: float) -> None:
     if env_ids is None:
         env_ids = torch.arange(env.num_envs, device=env.device)
@@ -255,6 +294,23 @@ def _robot_cfg() -> EntityCfg:
                 delay_max_lag=6,
             )
         )
+    for name in robot.head_joint_names:
+        spec = robot.head_joint_spec(name)
+        groups.append(
+            DcMotorActuatorCfg(
+                target_names_expr=(name,),
+                stiffness=actuators.kp[name],
+                damping=actuators.kd[name],
+                effort_limit=spec.peak_nm,
+                saturation_effort=spec.peak_nm,
+                velocity_limit=spec.no_load_rad_s,
+                armature=actuators.rotor_inertia_kg_m2,
+                frictionloss=actuators.frictionloss_nm[name],
+                viscous_damping=actuators.damping[name],
+                delay_min_lag=0,
+                delay_max_lag=0,
+            )
+        )
     return EntityCfg(
         spec_fn=spec_without_actuators,
         articulation=EntityArticulationInfoCfg(
@@ -264,8 +320,16 @@ def _robot_cfg() -> EntityCfg:
         init_state=EntityCfg.InitialStateCfg(
             pos=(0.0, 0.0, stand_height(robot)),
             joint_pos={
-                name: float(value)
-                for name, value in zip(robot.joint_names, robot.default_position_rad, strict=True)
+                **{
+                    name: float(value)
+                    for name, value in zip(
+                        robot.joint_names, robot.default_position_rad, strict=True
+                    )
+                },
+                **{
+                    name: robot.head_joint_spec(name).default_rad
+                    for name in robot.head_joint_names
+                },
             },
         ),
         sort_actuators=True,
@@ -502,6 +566,20 @@ def make_env(rough: bool = False, play: bool = False) -> ManagerBasedRlEnvCfg:
                 "ranges": ranges.armature_scale,
                 "operation": "scale",
             },
+        ),
+        "jaw_payload": EventTermCfg(
+            mode="startup",
+            func=dr.body_mass,
+            params={
+                "asset_cfg": SceneEntityCfg("robot", body_names=("jaw",)),
+                "ranges": (0.0, 0.25),
+                "operation": "add",
+            },
+        ),
+        "head_pose": EventTermCfg(
+            mode="reset",
+            func=randomize_head_pose,
+            params={},
         ),
         "bus_voltage": EventTermCfg(
             mode="startup",

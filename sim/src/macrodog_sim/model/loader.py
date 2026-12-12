@@ -21,7 +21,7 @@ from pathlib import Path
 import numpy as np
 from macrodog_contract import RobotParams, load_robot
 
-from macrodog_sim.actuators import ActuatorSim, joint_for, load_actuators
+from macrodog_sim.actuators import ActuatorSim, head_joint_for, joint_for, load_actuators
 from macrodog_sim.model.baseline import baseline_model
 from macrodog_sim.model.description import Body, Geom, Inertial, RobotModel, Shell
 from macrodog_sim.model.inertia import as_matrix, as_six, combine
@@ -115,6 +115,9 @@ def _model_from_cad(
             ],
         )
     seen: list[str] = []
+    head_seen: list[str] = []
+    legs = set(robot.joint_names)
+    heads = set(robot.head_joint_names)
     for joint in data["joints"]:
         child_name = joint["child"]
         if child_name not in bodies:
@@ -126,18 +129,27 @@ def _model_from_cad(
             continue
         if joint["type"] != "revolute":
             raise ValueError(f"CAD joint {joint['name']} type {joint['type']} is not used")
-        seen.append(joint["name"])
-        _check_origin(robot, joint)
-        built = joint_for(robot, actuators, joint["name"])
+        name = joint["name"]
         axis = tuple(float(value) for value in joint["axis"])
+        if name in legs:
+            seen.append(name)
+            _check_origin(robot, joint)
+            built = joint_for(robot, actuators, name)
+        elif name in heads:
+            head_seen.append(name)
+            built = head_joint_for(robot, actuators, name)
+        else:
+            raise ValueError(f"CAD joint {name} is neither a leg joint nor a head joint")
         if not np.allclose(built.axis, axis, atol=1e-6):
             raise ValueError(
-                f"{joint['name']} axis {axis} does not match the contract hinge {built.axis}"
+                f"{name} axis {axis} does not match the contract hinge {built.axis}"
             )
         # drive_ratio is the knee belt. It is not applied to the position target.
         child.joint = built
     if seen != list(robot.joint_names):
         raise ValueError("CAD revolute joints are not in contract order")
+    if head_seen != list(robot.head_joint_names):
+        raise ValueError("CAD head joints are not in contract order")
     root = robot.root_link
     if root not in bodies or bodies[root].parent is not None:
         raise ValueError(f"CAD root link {root} is missing")

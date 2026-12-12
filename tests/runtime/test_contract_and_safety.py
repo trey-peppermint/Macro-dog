@@ -25,6 +25,7 @@ from macrodog_runtime.config import (
 )
 from macrodog_runtime.control.command import GaitClock, decode_action
 from macrodog_runtime.control.safety import (
+    Assessment,
     filter_command,
     joint_torque_caps,
     soft_limits,
@@ -37,12 +38,25 @@ from macrodog_runtime.tools.doctor import doctor_ok, run_doctor
 from conftest import make_app
 
 
-def test_loaded_contract_is_version_1() -> None:
+def test_hardware_walk_needs_a_matching_policy() -> None:
+    app = make_app()
+    app.submit(walk=True)
+    assessment = Assessment((), 1.0, False, False, (), True)
+    assert Event.REQUEST_WALK in app._button_events(assessment)
+
+    blocked = make_app()
+    blocked.mode = "hw"
+    blocked.policy = None
+    blocked.submit(walk=True)
+    assert Event.REQUEST_WALK not in blocked._button_events(assessment)
+
+
+def test_loaded_contract_is_version_2() -> None:
     robot = load_robot()
     observation = observation_layout_for(robot)
     action = action_layout_for(robot)
-    assert observation.version == 1
-    assert observation.size == 53
+    assert observation.version == 2
+    assert observation.size == 71
     assert observation.control_hz == 50.0
     assert tuple(term.name for term in observation.terms) == (
         "base_ang_vel",
@@ -54,6 +68,9 @@ def test_loaded_contract_is_version_1() -> None:
         "joint_pos",
         "joint_vel",
         "last_action",
+        "head_joint_pos",
+        "head_joint_vel",
+        "head_joint_target",
     )
     assert observation.terms[0].size == 3
     assert sum(term.size for term in observation.terms[:6]) == 17
@@ -80,9 +97,16 @@ def test_loaded_contract_is_version_1() -> None:
     assert robot.pdb.motor_power_topology == "central_star"
     assert robot.knee_ratio == 1.5
     assert set(robot.policy.outside_policy) == {
-        "head",
+        "head_yaw",
+        "head_pitch",
+        "head_roll",
+        "ear_left",
+        "ear_right",
+        "jaw",
         "visor",
-        "ear_fins",
+        "speaker",
+        "microphone",
+        "eyes",
         "tail",
         "camera",
     }

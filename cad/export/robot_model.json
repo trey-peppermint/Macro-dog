@@ -1,7 +1,7 @@
 {
   "schema_version": "0.1.0",
   "name": "macro-dog",
-  "parameter_sha256": "52bff63b76a1ecb693a30497f4978f5b1c09017fdb5cc5beb873cdcab03c264d",
+  "parameter_sha256": "fa9f35825170ada6a0d296f76687b48aae9e6ef07e555c535a77a4aa3bc21d69",
   "parameter_path": "params/robot.toml",
   "root_link": "hip_front",
   "variant": "rigid",
@@ -39,14 +39,21 @@
     "rr_knee"
   ],
   "outside_policy": [
-    "head",
+    "head_yaw",
+    "head_pitch",
+    "head_roll",
+    "ear_left",
+    "ear_right",
+    "jaw",
     "visor",
-    "ear_fins",
+    "speaker",
+    "microphone",
+    "eyes",
     "tail",
     "camera"
   ],
-  "mass_kg": 10.08153386,
-  "shell_mass_kg": 1.20051838,
+  "mass_kg": 10.39952611,
+  "shell_mass_kg": 1.31842744,
   "mass_cap_kg": 10.5,
   "standing_foot_in_hip_pitch_m": [
     -0.0,
@@ -57,19 +64,20 @@
     {
       "name": "hip_front",
       "inertial": {
-        "mass_kg": 4.43750962,
+        "source": "cad",
+        "mass_kg": 4.53653307,
         "com_m": [
-          -0.23490729,
-          0.00292051,
-          0.00263797
+          -0.23620239,
+          0.00040933,
+          0.00462686
         ],
         "inertia_kg_m2": {
-          "ixx": 0.01390476,
-          "iyy": 0.11553787,
-          "izz": 0.12438571,
-          "ixy": -0.0001284,
-          "ixz": -0.00082081,
-          "iyz": -0.00019908
+          "ixx": 0.01339209,
+          "iyy": 0.11824914,
+          "izz": 0.12527505,
+          "ixy": 0.00014023,
+          "ixz": -0.00031768,
+          "iyz": -2.133e-05
         }
       },
       "mass_breakdown": [
@@ -102,7 +110,7 @@
         },
         {
           "part": "haa_sleeve_frontl",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -147,7 +155,7 @@
         },
         {
           "part": "haa_sleeve_frontr",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -228,7 +236,7 @@
         },
         {
           "part": "haa_sleeve_rearl",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -273,7 +281,7 @@
         },
         {
           "part": "haa_sleeve_rearr",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -345,7 +353,7 @@
         },
         {
           "part": "fl_hip_cowl",
-          "mass_kg": 0.06005481,
+          "mass_kg": 0.04319331,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -354,7 +362,7 @@
         },
         {
           "part": "fr_hip_cowl",
-          "mass_kg": 0.0600547,
+          "mass_kg": 0.04319337,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -363,7 +371,7 @@
         },
         {
           "part": "rl_hip_cowl",
-          "mass_kg": 0.05825556,
+          "mass_kg": 0.0421445,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -372,7 +380,7 @@
         },
         {
           "part": "rr_hip_cowl",
-          "mass_kg": 0.05825564,
+          "mass_kg": 0.04214447,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -381,7 +389,7 @@
         },
         {
           "part": "bridge_shell",
-          "mass_kg": 0.09966229,
+          "mass_kg": 0.10250093,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -390,7 +398,7 @@
         },
         {
           "part": "electronics_tray",
-          "mass_kg": 0.17836896,
+          "mass_kg": 0.09736931,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -417,7 +425,7 @@
         },
         {
           "part": "harness",
-          "mass_kg": 0.18,
+          "mass_kg": 0.03,
           "material": "copper",
           "process": "allowance",
           "source": "estimate",
@@ -426,7 +434,7 @@
         },
         {
           "part": "fasteners",
-          "mass_kg": 0.12,
+          "mass_kg": 0.03,
           "material": "steel",
           "process": "allowance",
           "source": "estimate",
@@ -434,11 +442,335 @@
           "load_bearing": false
         },
         {
+          "part": "neck_bracket",
+          "mass_kg": 0.02267356,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "imu_post",
+          "mass_kg": 0.0055296,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
           "part": "imu_board",
           "mass_kg": 0.008,
           "material": "fr4",
           "process": "purchased",
           "source": "estimate",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "bno085_footprint",
+          "mass_kg": 0.003,
+          "material": "fr4",
+          "process": "purchased",
+          "source": "estimate",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "estop_button",
+          "mass_kg": 0.045,
+          "material": "estop",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "estop_guard",
+          "mass_kg": 0.00452389,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "charge_port",
+          "mass_kg": 0.018,
+          "material": "connector",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "gantry_clamp_0",
+          "mass_kg": 0.02970817,
+          "material": "aluminum",
+          "process": "machined",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "gantry_upright_0",
+          "mass_kg": 0.0069984,
+          "material": "aluminum",
+          "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "gantry_clamp_1",
+          "mass_kg": 0.02970817,
+          "material": "aluminum",
+          "process": "machined",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "gantry_upright_1",
+          "mass_kg": 0.0069984,
+          "material": "aluminum",
+          "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "gantry_handle",
+          "mass_kg": 0.02268,
+          "material": "aluminum",
+          "process": "tube",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "battery_hatch",
+          "mass_kg": 0.024003,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "antispark_switch",
+          "mass_kg": 0.04,
+          "material": "switch",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "main_fuse",
+          "mass_kg": 0.012,
+          "material": "fuse",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "motor_fuse_0",
+          "mass_kg": 0.008,
+          "material": "fuse",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "motor_fuse_1",
+          "mass_kg": 0.008,
+          "material": "fuse",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "debug_cover",
+          "mass_kg": 0.00301752,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "cooling_fan",
+          "mass_kg": 0.022,
+          "material": "fan",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "heat_set_inserts",
+          "mass_kg": 0.04,
+          "material": "brass",
+          "process": "purchased",
+          "source": "estimate",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "belly_skid",
+          "mass_kg": 0.039204,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "corner_bumper_0",
+          "mass_kg": 0.00243936,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "corner_bumper_1",
+          "mass_kg": 0.00243936,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "corner_bumper_2",
+          "mass_kg": 0.00243936,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "corner_bumper_3",
+          "mass_kg": 0.00243936,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "spine_cable_channel_0",
+          "mass_kg": 0.00997248,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "spine_cable_channel_1",
+          "mass_kg": 0.00997248,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "hip_service_loop_0_0",
+          "mass_kg": 0.00091202,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "hip_zip_anchor_0_0",
+          "mass_kg": 0.00025905,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "hip_service_loop_0_1",
+          "mass_kg": 0.00091202,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "hip_zip_anchor_0_1",
+          "mass_kg": 0.00025905,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "hip_service_loop_1_0",
+          "mass_kg": 0.00091202,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "hip_zip_anchor_1_0",
+          "mass_kg": 0.00025905,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "hip_service_loop_1_1",
+          "mass_kg": 0.00091202,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "hip_zip_anchor_1_1",
+          "mass_kg": 0.00025905,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "neck_service_loop",
+          "mass_kg": 0.00091202,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "neck_zip_anchor",
+          "mass_kg": 0.00025905,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
           "cosmetic": false,
           "load_bearing": false
         },
@@ -469,27 +801,202 @@
       ]
     },
     {
-      "name": "head",
+      "name": "head_yaw_link",
       "inertial": {
-        "mass_kg": 0.21909052,
+        "source": "cad",
+        "mass_kg": 0.05851994,
         "com_m": [
-          0.06640453,
+          -0.01710629,
           0.0,
-          0.00202353
+          0.02825983
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00034183,
-          "iyy": 0.00021853,
-          "izz": 0.00041128,
+          "ixx": 1.174e-05,
+          "iyy": 1.912e-05,
+          "izz": 1.352e-05,
           "ixy": 0.0,
-          "ixz": 6.5e-07,
+          "ixz": 1.54e-06,
+          "iyz": 0.0
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "head_yaw_servo",
+          "mass_kg": 0.055,
+          "material": "feetech_sts3215",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "head_yaw_horn",
+          "mass_kg": 0.0013824,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "yaw_ring",
+          "mass_kg": 0.00213754,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.05,
+            0.03,
+            0.04
+          ],
+          "origin_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "head_pitch_link",
+      "inertial": {
+        "source": "cad",
+        "mass_kg": 0.0563824,
+        "com_m": [
+          0.03955867,
+          0.0,
+          -0.04165674
+        ],
+        "inertia_kg_m2": {
+          "ixx": 8.69e-06,
+          "iyy": 1.572e-05,
+          "izz": 1.264e-05,
+          "ixy": 0.0,
+          "ixz": 3.4e-07,
+          "iyz": 0.0
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "head_pitch_servo",
+          "mass_kg": 0.055,
+          "material": "feetech_sts3215",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "head_pitch_horn",
+          "mass_kg": 0.0013824,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.05,
+            0.03,
+            0.04
+          ],
+          "origin_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "head_roll_link",
+      "inertial": {
+        "source": "cad",
+        "mass_kg": 0.0563824,
+        "com_m": [
+          0.07150963,
+          0.0,
+          0.002
+        ],
+        "inertia_kg_m2": {
+          "ixx": 8.43e-06,
+          "iyy": 1.556e-05,
+          "izz": 1.274e-05,
+          "ixy": 0.0,
+          "ixz": 0.0,
+          "iyz": 0.0
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "head_roll_servo",
+          "mass_kg": 0.055,
+          "material": "feetech_sts3215",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "head_roll_horn",
+          "mass_kg": 0.0013824,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.05,
+            0.03,
+            0.04
+          ],
+          "origin_xyz_m": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "head",
+      "inertial": {
+        "source": "cad",
+        "mass_kg": 0.24129699,
+        "com_m": [
+          0.10645442,
+          -0.0,
+          0.00415499
+        ],
+        "inertia_kg_m2": {
+          "ixx": 0.00020196,
+          "iyy": 0.00011868,
+          "izz": 0.0002612,
+          "ixy": 0.0,
+          "ixz": 2.089e-05,
           "iyz": -0.0
         }
       },
       "mass_breakdown": [
         {
           "part": "head_shell",
-          "mass_kg": 0.09332158,
+          "mass_kg": 0.03292822,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -498,7 +1005,7 @@
         },
         {
           "part": "visor",
-          "mass_kg": 0.0028448,
+          "mass_kg": 0.00367665,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -515,8 +1022,26 @@
           "load_bearing": false
         },
         {
-          "part": "ear_fin_left",
-          "mass_kg": 0.01246207,
+          "part": "camera_bezel",
+          "mass_kg": 0.00199051,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "speaker",
+          "mass_kg": 0.032,
+          "material": "speaker",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "speaker_grille",
+          "mass_kg": 0.0024892,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -524,7 +1049,180 @@
           "load_bearing": false
         },
         {
-          "part": "ear_fin_right",
+          "part": "amplifier",
+          "mass_kg": 0.008,
+          "material": "electronics",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "microphone",
+          "mass_kg": 0.008,
+          "material": "microphone",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "mic_isolator",
+          "mass_kg": 0.00017961,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "eye_left",
+          "mass_kg": 0.006,
+          "material": "oled",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "eye_right",
+          "mass_kg": 0.006,
+          "material": "oled",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "chin_bumper",
+          "mass_kg": 0.0020328,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "ear_servo_left",
+          "mass_kg": 0.02,
+          "material": "feetech_sts3032",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "ear_servo_right",
+          "mass_kg": 0.02,
+          "material": "feetech_sts3032",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.05,
+            0.09,
+            0.06
+          ],
+          "origin_xyz_m": [
+            0.12,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "jaw",
+      "inertial": {
+        "source": "cad",
+        "mass_kg": 0.05760928,
+        "com_m": [
+          0.10690678,
+          0.0,
+          -0.09082239
+        ],
+        "inertia_kg_m2": {
+          "ixx": 1.013e-05,
+          "iyy": 1.826e-05,
+          "izz": 1.379e-05,
+          "ixy": -0.0,
+          "ixz": 1.56e-06,
+          "iyz": 0.0
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "jaw_servo",
+          "mass_kg": 0.055,
+          "material": "feetech_sts3215",
+          "process": "purchased",
+          "source": "datasheet",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "jaw_beam",
+          "mass_kg": 0.00168,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": true
+        },
+        {
+          "part": "jaw_pad",
+          "mass_kg": 0.00092928,
+          "material": "tpu",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.04,
+            0.02,
+            0.02
+          ],
+          "origin_xyz_m": [
+            0.08,
+            0.0,
+            -0.06
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ear_left",
+      "inertial": {
+        "source": "cad",
+        "mass_kg": 0.01246207,
+        "com_m": [
+          7e-08,
+          0.07723345,
+          0.03
+        ],
+        "inertia_kg_m2": {
+          "ixx": 7.7e-07,
+          "iyy": 1.9e-06,
+          "izz": 1.35e-06,
+          "ixy": 0.0,
+          "ixz": -0.0,
+          "iyz": -0.0
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "ear_left",
           "mass_kg": 0.01246207,
           "material": "petg",
           "process": "fdm",
@@ -537,14 +1235,60 @@
         {
           "type": "box",
           "size_m": [
-            0.13,
-            0.12,
-            0.1
+            0.02,
+            0.03,
+            0.04
           ],
           "origin_xyz_m": [
-            0.06,
             0.0,
-            0.0
+            0.07,
+            0.03
+          ]
+        }
+      ]
+    },
+    {
+      "name": "ear_right",
+      "inertial": {
+        "source": "cad",
+        "mass_kg": 0.01246207,
+        "com_m": [
+          7e-08,
+          -0.07723345,
+          0.03
+        ],
+        "inertia_kg_m2": {
+          "ixx": 7.7e-07,
+          "iyy": 1.9e-06,
+          "izz": 1.35e-06,
+          "ixy": -0.0,
+          "ixz": -0.0,
+          "iyz": 0.0
+        }
+      },
+      "mass_breakdown": [
+        {
+          "part": "ear_right",
+          "mass_kg": 0.01246207,
+          "material": "petg",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": true,
+          "load_bearing": false
+        }
+      ],
+      "collision": [
+        {
+          "type": "box",
+          "size_m": [
+            0.02,
+            0.03,
+            0.04
+          ],
+          "origin_xyz_m": [
+            0.0,
+            -0.07,
+            0.03
           ]
         }
       ]
@@ -552,25 +1296,26 @@
     {
       "name": "fl_hip",
       "inertial": {
-        "mass_kg": 0.56410532,
+        "source": "cad",
+        "mass_kg": 0.57302435,
         "com_m": [
-          0.00058754,
-          0.04116477,
-          0.00208799
+          0.0005784,
+          0.04082507,
+          0.00206507
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00049305,
-          "iyy": 0.00050011,
-          "izz": 0.00044415,
-          "ixy": 1.364e-05,
-          "ixz": 7e-07,
-          "iyz": 1.518e-05
+          "ixx": 0.00049983,
+          "iyy": 0.00051657,
+          "izz": 0.00045072,
+          "ixy": 1.352e-05,
+          "ixz": 6.9e-07,
+          "iyz": 1.461e-05
         }
       },
       "mass_breakdown": [
         {
           "part": "fl_yoke",
-          "mass_kg": 0.05983744,
+          "mass_kg": 0.05462469,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -597,7 +1342,7 @@
         },
         {
           "part": "fl_hfe_sleeve",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -624,25 +1369,26 @@
     {
       "name": "fl_thigh",
       "inertial": {
-        "mass_kg": 0.62702514,
+        "source": "cad",
+        "mass_kg": 0.60536039,
         "com_m": [
-          -0.0,
-          0.04340525,
-          -0.03058303
+          0.0,
+          0.04523416,
+          -0.02636415
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00247216,
-          "iyy": 0.0022492,
-          "izz": 0.00065982,
-          "ixy": -0.0,
-          "ixz": -0.0,
-          "iyz": -0.00064691
+          "ixx": 0.00222566,
+          "iyy": 0.00204083,
+          "izz": 0.00060462,
+          "ixy": 0.0,
+          "ixz": 0.0,
+          "iyz": -0.00059736
         }
       },
       "mass_breakdown": [
         {
           "part": "fl_thigh_plates",
-          "mass_kg": 0.08064637,
+          "mass_kg": 0.05688637,
           "material": "aluminum",
           "process": "plate",
           "source": "cad",
@@ -660,7 +1406,7 @@
         },
         {
           "part": "fl_knee_sleeve",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -678,7 +1424,7 @@
         },
         {
           "part": "fl_belt",
-          "mass_kg": 0.039168,
+          "mass_kg": 0.0208896,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -687,11 +1433,29 @@
         },
         {
           "part": "fl_thigh_shell",
-          "mass_kg": 0.0647011,
+          "mass_kg": 0.0701875,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
           "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "fl_knee_service_loop",
+          "mass_kg": 0.00058268,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fl_knee_zip_anchor",
+          "mass_kg": 0.0001728,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
           "load_bearing": false
         }
       ],
@@ -715,19 +1479,20 @@
     {
       "name": "fl_shank",
       "inertial": {
-        "mass_kg": 0.16510296,
+        "source": "cad",
+        "mass_kg": 0.16358474,
         "com_m": [
           -0.0,
-          0.0088131,
-          -0.08977585
+          0.00889484,
+          -0.08605443
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00105517,
-          "iyy": 0.00101009,
-          "izz": 8.525e-05,
+          "ixx": 0.00097554,
+          "iyy": 0.00093491,
+          "izz": 7.045e-05,
           "ixy": -0.0,
           "ixz": -0.0,
-          "iyz": -0.00013063
+          "iyz": -0.00012521
         }
       },
       "mass_breakdown": [
@@ -787,7 +1552,7 @@
         },
         {
           "part": "fl_foot_tread",
-          "mass_kg": 0.01978717,
+          "mass_kg": 0.01338384,
           "material": "tpu",
           "process": "fdm",
           "source": "cad",
@@ -796,7 +1561,7 @@
         },
         {
           "part": "fl_shank_shell",
-          "mass_kg": 0.04519964,
+          "mass_kg": 0.05008475,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -833,25 +1598,26 @@
     {
       "name": "fr_hip",
       "inertial": {
-        "mass_kg": 0.56410532,
+        "source": "cad",
+        "mass_kg": 0.57302435,
         "com_m": [
-          0.00058754,
-          -0.04116477,
-          0.00208799
+          0.0005784,
+          -0.04082507,
+          0.00206507
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00049305,
-          "iyy": 0.00050011,
-          "izz": 0.00044415,
-          "ixy": -1.364e-05,
-          "ixz": 7e-07,
-          "iyz": -1.518e-05
+          "ixx": 0.00049983,
+          "iyy": 0.00051657,
+          "izz": 0.00045072,
+          "ixy": -1.352e-05,
+          "ixz": 6.9e-07,
+          "iyz": -1.461e-05
         }
       },
       "mass_breakdown": [
         {
           "part": "fr_yoke",
-          "mass_kg": 0.05983744,
+          "mass_kg": 0.05462469,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -878,7 +1644,7 @@
         },
         {
           "part": "fr_hfe_sleeve",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -905,25 +1671,26 @@
     {
       "name": "fr_thigh",
       "inertial": {
-        "mass_kg": 0.62702514,
+        "source": "cad",
+        "mass_kg": 0.60536039,
         "com_m": [
-          -0.0,
-          -0.04340525,
-          -0.03058303
+          0.0,
+          -0.04523416,
+          -0.02636415
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00247216,
-          "iyy": 0.0022492,
-          "izz": 0.00065982,
-          "ixy": 0.0,
-          "ixz": -0.0,
-          "iyz": 0.00064691
+          "ixx": 0.00222566,
+          "iyy": 0.00204083,
+          "izz": 0.00060462,
+          "ixy": -0.0,
+          "ixz": 0.0,
+          "iyz": 0.00059736
         }
       },
       "mass_breakdown": [
         {
           "part": "fr_thigh_plates",
-          "mass_kg": 0.08064637,
+          "mass_kg": 0.05688637,
           "material": "aluminum",
           "process": "plate",
           "source": "cad",
@@ -941,7 +1708,7 @@
         },
         {
           "part": "fr_knee_sleeve",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -959,7 +1726,7 @@
         },
         {
           "part": "fr_belt",
-          "mass_kg": 0.039168,
+          "mass_kg": 0.0208896,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -968,11 +1735,29 @@
         },
         {
           "part": "fr_thigh_shell",
-          "mass_kg": 0.0647011,
+          "mass_kg": 0.0701875,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
           "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_knee_service_loop",
+          "mass_kg": 0.00058268,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "fr_knee_zip_anchor",
+          "mass_kg": 0.0001728,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
           "load_bearing": false
         }
       ],
@@ -996,19 +1781,20 @@
     {
       "name": "fr_shank",
       "inertial": {
-        "mass_kg": 0.16510296,
+        "source": "cad",
+        "mass_kg": 0.16358474,
         "com_m": [
           -0.0,
-          -0.0088131,
-          -0.08977585
+          -0.00889484,
+          -0.08605443
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00105517,
-          "iyy": 0.00101009,
-          "izz": 8.525e-05,
+          "ixx": 0.00097554,
+          "iyy": 0.00093491,
+          "izz": 7.045e-05,
           "ixy": 0.0,
           "ixz": -0.0,
-          "iyz": 0.00013063
+          "iyz": 0.00012521
         }
       },
       "mass_breakdown": [
@@ -1068,7 +1854,7 @@
         },
         {
           "part": "fr_foot_tread",
-          "mass_kg": 0.01978717,
+          "mass_kg": 0.01338384,
           "material": "tpu",
           "process": "fdm",
           "source": "cad",
@@ -1077,7 +1863,7 @@
         },
         {
           "part": "fr_shank_shell",
-          "mass_kg": 0.04519964,
+          "mass_kg": 0.05008475,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1114,25 +1900,26 @@
     {
       "name": "rl_hip",
       "inertial": {
-        "mass_kg": 0.56410532,
+        "source": "cad",
+        "mass_kg": 0.57302435,
         "com_m": [
-          -0.00058754,
-          0.04116477,
-          0.00208799
+          -0.0005784,
+          0.04082507,
+          0.00206507
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00049305,
-          "iyy": 0.00050011,
-          "izz": 0.00044415,
-          "ixy": -1.364e-05,
-          "ixz": -7e-07,
-          "iyz": 1.518e-05
+          "ixx": 0.00049983,
+          "iyy": 0.00051657,
+          "izz": 0.00045072,
+          "ixy": -1.352e-05,
+          "ixz": -6.9e-07,
+          "iyz": 1.461e-05
         }
       },
       "mass_breakdown": [
         {
           "part": "rl_yoke",
-          "mass_kg": 0.05983744,
+          "mass_kg": 0.05462469,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -1159,7 +1946,7 @@
         },
         {
           "part": "rl_hfe_sleeve",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1186,25 +1973,26 @@
     {
       "name": "rl_thigh",
       "inertial": {
-        "mass_kg": 0.62702514,
+        "source": "cad",
+        "mass_kg": 0.60536039,
         "com_m": [
-          -0.0,
-          0.04340525,
-          -0.03058303
+          0.0,
+          0.04523416,
+          -0.02636415
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00247216,
-          "iyy": 0.0022492,
-          "izz": 0.00065982,
-          "ixy": -0.0,
-          "ixz": -0.0,
-          "iyz": -0.00064691
+          "ixx": 0.00222566,
+          "iyy": 0.00204083,
+          "izz": 0.00060462,
+          "ixy": 0.0,
+          "ixz": 0.0,
+          "iyz": -0.00059736
         }
       },
       "mass_breakdown": [
         {
           "part": "rl_thigh_plates",
-          "mass_kg": 0.08064637,
+          "mass_kg": 0.05688637,
           "material": "aluminum",
           "process": "plate",
           "source": "cad",
@@ -1222,7 +2010,7 @@
         },
         {
           "part": "rl_knee_sleeve",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1240,7 +2028,7 @@
         },
         {
           "part": "rl_belt",
-          "mass_kg": 0.039168,
+          "mass_kg": 0.0208896,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -1249,11 +2037,29 @@
         },
         {
           "part": "rl_thigh_shell",
-          "mass_kg": 0.0647011,
+          "mass_kg": 0.0701875,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
           "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_knee_service_loop",
+          "mass_kg": 0.00058268,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rl_knee_zip_anchor",
+          "mass_kg": 0.0001728,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
           "load_bearing": false
         }
       ],
@@ -1277,19 +2083,20 @@
     {
       "name": "rl_shank",
       "inertial": {
-        "mass_kg": 0.16510296,
+        "source": "cad",
+        "mass_kg": 0.16358474,
         "com_m": [
           -0.0,
-          0.0088131,
-          -0.08977585
+          0.00889484,
+          -0.08605443
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00105517,
-          "iyy": 0.00101009,
-          "izz": 8.525e-05,
+          "ixx": 0.00097554,
+          "iyy": 0.00093491,
+          "izz": 7.045e-05,
           "ixy": -0.0,
           "ixz": -0.0,
-          "iyz": -0.00013063
+          "iyz": -0.00012521
         }
       },
       "mass_breakdown": [
@@ -1349,7 +2156,7 @@
         },
         {
           "part": "rl_foot_tread",
-          "mass_kg": 0.01978717,
+          "mass_kg": 0.01338384,
           "material": "tpu",
           "process": "fdm",
           "source": "cad",
@@ -1358,7 +2165,7 @@
         },
         {
           "part": "rl_shank_shell",
-          "mass_kg": 0.04519964,
+          "mass_kg": 0.05008475,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1395,25 +2202,26 @@
     {
       "name": "rr_hip",
       "inertial": {
-        "mass_kg": 0.56410532,
+        "source": "cad",
+        "mass_kg": 0.57302435,
         "com_m": [
-          -0.00058754,
-          -0.04116477,
-          0.00208799
+          -0.0005784,
+          -0.04082507,
+          0.00206507
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00049305,
-          "iyy": 0.00050011,
-          "izz": 0.00044415,
-          "ixy": 1.364e-05,
-          "ixz": -7e-07,
-          "iyz": -1.518e-05
+          "ixx": 0.00049983,
+          "iyy": 0.00051657,
+          "izz": 0.00045072,
+          "ixy": 1.352e-05,
+          "ixz": -6.9e-07,
+          "iyz": -1.461e-05
         }
       },
       "mass_breakdown": [
         {
           "part": "rr_yoke",
-          "mass_kg": 0.05983744,
+          "mass_kg": 0.05462469,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -1440,7 +2248,7 @@
         },
         {
           "part": "rr_hfe_sleeve",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1467,25 +2275,26 @@
     {
       "name": "rr_thigh",
       "inertial": {
-        "mass_kg": 0.62702514,
+        "source": "cad",
+        "mass_kg": 0.60536039,
         "com_m": [
-          -0.0,
-          -0.04340525,
-          -0.03058303
+          0.0,
+          -0.04523416,
+          -0.02636415
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00247216,
-          "iyy": 0.0022492,
-          "izz": 0.00065982,
-          "ixy": 0.0,
-          "ixz": -0.0,
-          "iyz": 0.00064691
+          "ixx": 0.00222566,
+          "iyy": 0.00204083,
+          "izz": 0.00060462,
+          "ixy": -0.0,
+          "ixz": 0.0,
+          "iyz": 0.00059736
         }
       },
       "mass_breakdown": [
         {
           "part": "rr_thigh_plates",
-          "mass_kg": 0.08064637,
+          "mass_kg": 0.05688637,
           "material": "aluminum",
           "process": "plate",
           "source": "cad",
@@ -1503,7 +2312,7 @@
         },
         {
           "part": "rr_knee_sleeve",
-          "mass_kg": 0.02529516,
+          "mass_kg": 0.03942693,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1521,7 +2330,7 @@
         },
         {
           "part": "rr_belt",
-          "mass_kg": 0.039168,
+          "mass_kg": 0.0208896,
           "material": "pa_cf",
           "process": "fdm",
           "source": "cad",
@@ -1530,11 +2339,29 @@
         },
         {
           "part": "rr_thigh_shell",
-          "mass_kg": 0.0647011,
+          "mass_kg": 0.0701875,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
           "cosmetic": true,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_knee_service_loop",
+          "mass_kg": 0.00058268,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
+          "load_bearing": false
+        },
+        {
+          "part": "rr_knee_zip_anchor",
+          "mass_kg": 0.0001728,
+          "material": "pa_cf",
+          "process": "fdm",
+          "source": "cad",
+          "cosmetic": false,
           "load_bearing": false
         }
       ],
@@ -1558,19 +2385,20 @@
     {
       "name": "rr_shank",
       "inertial": {
-        "mass_kg": 0.16510296,
+        "source": "cad",
+        "mass_kg": 0.16358474,
         "com_m": [
           -0.0,
-          -0.0088131,
-          -0.08977585
+          -0.00889484,
+          -0.08605443
         ],
         "inertia_kg_m2": {
-          "ixx": 0.00105517,
-          "iyy": 0.00101009,
-          "izz": 8.525e-05,
+          "ixx": 0.00097554,
+          "iyy": 0.00093491,
+          "izz": 7.045e-05,
           "ixy": 0.0,
           "ixz": -0.0,
-          "iyz": 0.00013063
+          "iyz": 0.00012521
         }
       },
       "mass_breakdown": [
@@ -1630,7 +2458,7 @@
         },
         {
           "part": "rr_foot_tread",
-          "mass_kg": 0.01978717,
+          "mass_kg": 0.01338384,
           "material": "tpu",
           "process": "fdm",
           "source": "cad",
@@ -1639,7 +2467,7 @@
         },
         {
           "part": "rr_shank_shell",
-          "mass_kg": 0.04519964,
+          "mass_kg": 0.05008475,
           "material": "petg",
           "process": "fdm",
           "source": "cad",
@@ -1991,13 +2819,169 @@
       "name": "head_mount",
       "type": "fixed",
       "parent": "hip_front",
-      "child": "head",
+      "child": "head_yaw_link",
       "origin_xyz_m": [
-        0.095,
+        0.078,
         0.0,
-        0.045
+        0.042
       ],
       "policy": false
+    },
+    {
+      "name": "head_yaw",
+      "type": "revolute",
+      "parent": "head_yaw_link",
+      "child": "head_pitch_link",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "policy": false,
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "range_rad": [
+        -1.30899694,
+        1.30899694
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "feetech_sts3215",
+      "can_bus": "head_uart",
+      "can_id": 1
+    },
+    {
+      "name": "head_pitch",
+      "type": "revolute",
+      "parent": "head_pitch_link",
+      "child": "head_roll_link",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "policy": false,
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range_rad": [
+        -0.6981317,
+        0.95993109
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "feetech_sts3215",
+      "can_bus": "head_uart",
+      "can_id": 2
+    },
+    {
+      "name": "head_roll",
+      "type": "revolute",
+      "parent": "head_roll_link",
+      "child": "head",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "policy": false,
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range_rad": [
+        -0.6981317,
+        0.6981317
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "feetech_sts3215",
+      "can_bus": "head_uart",
+      "can_id": 3
+    },
+    {
+      "name": "ear_left",
+      "type": "revolute",
+      "parent": "head",
+      "child": "ear_left",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "policy": false,
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range_rad": [
+        -1.57079633,
+        1.57079633
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "feetech_sts3032",
+      "can_bus": "head_uart",
+      "can_id": 4
+    },
+    {
+      "name": "ear_right",
+      "type": "revolute",
+      "parent": "head",
+      "child": "ear_right",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "policy": false,
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "range_rad": [
+        -1.57079633,
+        1.57079633
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "feetech_sts3032",
+      "can_bus": "head_uart",
+      "can_id": 5
+    },
+    {
+      "name": "jaw",
+      "type": "revolute",
+      "parent": "head",
+      "child": "jaw",
+      "origin_xyz_m": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "policy": false,
+      "axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "range_rad": [
+        0.0,
+        0.78539816
+      ],
+      "default_rad": 0.0,
+      "drive_ratio": 1.0,
+      "actuator": "feetech_sts3215",
+      "can_bus": "head_uart",
+      "can_id": 6
     }
   ],
   "actuators": {

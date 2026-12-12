@@ -80,6 +80,8 @@ class PowerSample:
     timestamp_s: float
     healthy: bool
     topology: str
+    # True when the latched e-stop has opened the motor bus. Logic power stays up.
+    estop_latched: bool = False
 
 
 def zeros_command(size: int, *, enabled: bool = False) -> JointCommand:

@@ -51,6 +51,25 @@ def test_tick_record_roundtrip() -> None:
     assert record["sequence"] == 3
     assert np.allclose(record["observation"], observation)
     assert record["voltage"] == pytest.approx(44.4)
+    assert record["estop_latched"] is False
+    latched = pack_tick(
+        sequence=4,
+        time_ns=21,
+        state=4,
+        enabled=False,
+        observation=observation,
+        action=action,
+        position=position,
+        velocity=np.zeros(12),
+        torque=np.zeros(12),
+        command_position=position,
+        gyro=np.zeros(3),
+        gravity=np.array([0.0, 0.0, -1.0]),
+        voltage=44.4,
+        current=1.5,
+        estop_latched=True,
+    )
+    assert unpack_tick(latched, 53, 12)["estop_latched"] is True
 
 
 def test_matching_policy_loads_and_a_mismatch_is_refused(tmp_path: Path) -> None:
@@ -62,7 +81,9 @@ def test_matching_policy_loads_and_a_mismatch_is_refused(tmp_path: Path) -> None
     loaded = load_policy(
         path, app.robot, app.observation_layout, app.action_layout, app.safety
     )
-    assert loaded.infer(np.zeros(53, np.float32)).shape == (12,)
+    assert loaded.infer(np.zeros(app.observation_layout.size, np.float32)).shape == (
+        12,
+    )
 
     swapped = dict(contract)
     names = list(swapped["joint_names"])
@@ -183,7 +204,7 @@ def test_sources_stay_permissive() -> None:
 
 
 def _write_policy(
-    path: Path, contract: dict | None, *, obs_size: int = 53, action_size: int = 12
+    path: Path, contract: dict | None, *, obs_size: int = 71, action_size: int = 12
 ) -> None:
     import onnx
     from onnx import TensorProto, helper, numpy_helper

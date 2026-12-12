@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from macrodog_cad.audit import problems as audit_problems
 from macrodog_cad.kernel import (
     bounding_size_mm,
     fits_print_bed,
@@ -103,4 +104,5 @@ def problems(model: RobotModel) -> list[str]:
             present.add("head")
     if present != covers:
         found.append(f"shell covers {sorted(present)} != {sorted(covers)}")
+    found.extend(audit_problems(model))
     return found

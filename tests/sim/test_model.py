@@ -33,9 +33,9 @@ def test_xml_compiles_and_matches_contract():
         mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_ACTUATOR, index)
         for index in range(model.nu)
     ]
-    assert tuple(hinge) == robot.joint_names
-    assert tuple(actuators) == robot.joint_names
-    assert model.nu == 12
+    assert tuple(hinge) == (*robot.head_joint_names, *robot.joint_names)
+    assert tuple(actuators) == (*robot.joint_names, *robot.head_joint_names)
+    assert model.nu == 18
     assembled = description.assembled_mass_kg
     assert assembled is not None
     assert (
@@ -120,8 +120,8 @@ def test_cad_manifest_is_loaded_and_shells_are_not_added_again():
     robot, model = load_model()
     assert model.shell_mass_included
     assert model.shells == []
-    assert model.assembled_mass_kg == pytest.approx(10.08153386, abs=1e-6)
-    assert model.shell_mass_kg == pytest.approx(1.20051838, abs=1e-6)
+    assert model.assembled_mass_kg == pytest.approx(10.39952611, abs=1e-6)
+    assert model.shell_mass_kg == pytest.approx(1.31842744, abs=1e-6)
     assert folded_mass(model) == pytest.approx(model.assembled_mass_kg, rel=1e-6)
     assert Path(model.source).name == "robot_model.json"
     assert "cad/export" in model.source.replace("\\", "/")

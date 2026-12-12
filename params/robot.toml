@@ -129,7 +129,9 @@ in_locomotion_policy = false
 [imu]
 primary = "lsm6dsv16x"
 primary_bus = "spi"
-mount = "front_hip_module_centerline"
+# Rigid post on the spine centerline, near the torso centre of mass,
+# clear of the leg phase wires and the buck converters by the Jetson.
+mount = "torso_com_low_emi"
 cross_check = "bno085"
 cross_check_role = "footprint"
 
@@ -140,6 +142,9 @@ role = "load_bearing"
 [shell]
 material = "petg"
 bed_mm = [250.0, 210.0, 200.0]
+plate_mm = 250.0
+fit_mm = 0.25
+wall_mm = 2.5
 covers = ["legs", "bridge", "head"]
 load_bearing = false
 
@@ -147,7 +152,23 @@ load_bearing = false
 control_hz = 50.0
 action = "joint_position_offset"
 action_scale_rad = 0.25
-outside_policy = ["head", "visor", "ear_fins", "tail", "camera"]
+# Locomotion actions stay the 12 leg joints. These names are sensed, and
+# the head joints are also commanded on the head bus, but none of them is
+# an action output.
+outside_policy = [
+    "head_yaw",
+    "head_pitch",
+    "head_roll",
+    "ear_left",
+    "ear_right",
+    "jaw",
+    "visor",
+    "speaker",
+    "microphone",
+    "eyes",
+    "tail",
+    "camera",
+]
 
 [bolt_on]
 hip_yaw = "not_in_v1"
@@ -160,3 +181,125 @@ one_leg_rig = "optional"
 shared_with = "macro-duck"
 modules = ["rs02", "pack_12s_socketcan", "jetson_orin_nano_super", "orbbec"]
 import_macro_duck = false
+
+# Head bus. Not SocketCAN and not an RS02. ST-3215-C018 is the 12 V
+# Feetech listing (30 kg·cm stall, 10 kg·cm rated, 55 g). ST-3032-C001 is
+# the 6 V ear servo (4.5 kg·cm stall, 1.5 kg·cm rated, 20 g). Torques below
+# are N·m (kg·cm × 9.80665 / 100). Jaw peak is a torque limit, not stall.
+
+[head]
+bus = "head_uart"
+protocol = "feetech_sts_ttl"
+baud = 1000000
+order = ["head_yaw", "head_pitch", "head_roll", "ear_left", "ear_right", "jaw"]
+
+[head.servo.sts3215]
+part = "feetech_sts3215"
+sku = "ST-3215-C018"
+stall_nm = 2.942
+rated_nm = 0.981
+no_load_rad_s = 4.717
+mass_kg = 0.055
+supply_v = 12.0
+
+[head.servo.sts3032]
+part = "feetech_sts3032"
+sku = "ST-3032-C001"
+stall_nm = 0.441
+rated_nm = 0.147
+no_load_rad_s = 11.636
+mass_kg = 0.020
+supply_v = 6.0
+
+# Wide expressive neck. Yaw is look left/right, pitch is down (−) to up (+),
+# roll cocks the head. The ranges stop short of sweeping the ears into the
+# front cowls. Ears fold ±90°. The jaw opens 45° and is torque-limited so a
+# 250 g hold at 80 mm (0.196 N·m) is inside the limit and stall is not used.
+
+[head_joints.head_yaw]
+axis = [0.0, 0.0, 1.0]
+range_deg = [-75.0, 75.0]
+default_deg = 0.0
+peak_nm = 2.942
+rated_nm = 0.981
+no_load_rad_s = 4.717
+part = "feetech_sts3215"
+servo_id = 1
+torque_limited = false
+
+[head_joints.head_pitch]
+axis = [0.0, 1.0, 0.0]
+range_deg = [-40.0, 55.0]
+default_deg = 0.0
+peak_nm = 2.942
+rated_nm = 0.981
+no_load_rad_s = 4.717
+part = "feetech_sts3215"
+servo_id = 2
+torque_limited = false
+
+[head_joints.head_roll]
+axis = [1.0, 0.0, 0.0]
+range_deg = [-40.0, 40.0]
+default_deg = 0.0
+peak_nm = 2.942
+rated_nm = 0.981
+no_load_rad_s = 4.717
+part = "feetech_sts3215"
+servo_id = 3
+torque_limited = false
+
+[head_joints.ear_left]
+axis = [1.0, 0.0, 0.0]
+range_deg = [-90.0, 90.0]
+default_deg = 0.0
+peak_nm = 0.441
+rated_nm = 0.147
+no_load_rad_s = 11.636
+part = "feetech_sts3032"
+servo_id = 4
+torque_limited = false
+
+[head_joints.ear_right]
+axis = [1.0, 0.0, 0.0]
+range_deg = [-90.0, 90.0]
+default_deg = 0.0
+peak_nm = 0.441
+rated_nm = 0.147
+no_load_rad_s = 11.636
+part = "feetech_sts3032"
+servo_id = 5
+torque_limited = false
+
+[head_joints.jaw]
+axis = [0.0, 1.0, 0.0]
+range_deg = [0.0, 45.0]
+default_deg = 0.0
+peak_nm = 0.45
+rated_nm = 0.196
+no_load_rad_s = 4.717
+part = "feetech_sts3215"
+servo_id = 6
+torque_limited = true
+hold_mass_kg = 0.25
+lever_m = 0.08
+
+[hardware]
+estop = "rear_top_guarded_latch"
+estop_cuts = "motor_bus"
+logic_stays_up = true
+charge_port = "rear_side_panel"
+shore_power = true
+gantry = "dorsal_bolted_loop"
+battery_hatch = "quick_access"
+antispark = true
+main_fuse_a = 50.0
+motor_branch_fuse_a = 30.0
+debug_cover = "usb_c_ethernet_can"
+cooling = "jetson_pdb_intake_exhaust"
+paw_tread = "tpu"
+drop_bumpers = "tpu_replaceable"
+inserts = ["M3", "M4"]
+dynamic_joint_nuts = "nylon_lock"
+print_wall_mm = [2.5, 3.0]
+shell_fit_mm = [0.2, 0.3]

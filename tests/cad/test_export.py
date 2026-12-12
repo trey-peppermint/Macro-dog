@@ -72,6 +72,7 @@ def test_manifest_matches_the_model(model):
     assert data["export"]["meshes_committed"] is False
     cosmetic = 0.0
     for link, record in zip(model.links, data["links"], strict=True):
+        assert record["inertial"]["source"] == "cad"
         assert abs(record["inertial"]["mass_kg"] - link.mass_kg) < 1.0e-6
         breakdown = sum(item["mass_kg"] for item in record["mass_breakdown"])
         assert abs(breakdown - link.mass_kg) < 1.0e-5
@@ -92,6 +93,7 @@ def test_committed_manifest(model):
     by_name = {record["name"]: record for record in committed["links"]}
     for link in model.links:
         record = by_name[link.name]
+        assert record["inertial"]["source"] == "cad"
         assert abs(record["inertial"]["mass_kg"] - link.mass_kg) < 1.0e-4
         shell = sum(
             item["mass_kg"] for item in record["mass_breakdown"] if item["cosmetic"]

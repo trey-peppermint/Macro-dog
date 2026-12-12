@@ -23,6 +23,28 @@ PARAMS_PATH = Path("params") / "robot.toml"
 
 LEG_ORDER = ("fl", "fr", "rl", "rr")
 JOINT_SUFFIXES = ("hip_abduction", "hip_pitch", "knee")
+HEAD_JOINT_ORDER = (
+    "head_yaw",
+    "head_pitch",
+    "head_roll",
+    "ear_left",
+    "ear_right",
+    "jaw",
+)
+OUTSIDE_POLICY = (
+    "head_yaw",
+    "head_pitch",
+    "head_roll",
+    "ear_left",
+    "ear_right",
+    "jaw",
+    "visor",
+    "speaker",
+    "microphone",
+    "eyes",
+    "tail",
+    "camera",
+)
 JOINT_AXES = {
     "hip_abduction": (1.0, 0.0, 0.0),
     "hip_pitch": (0.0, 1.0, 0.0),
@@ -50,6 +72,9 @@ _TOP_LEVEL = (
     "bolt_on",
     "bringup",
     "interfaces",
+    "head",
+    "head_joints",
+    "hardware",
 )
 
 
@@ -132,6 +157,66 @@ class PdbSpec:
 
 
 @dataclass(frozen=True)
+class HeadServoSpec:
+    part: str
+    sku: str
+    stall_nm: float
+    rated_nm: float
+    no_load_rad_s: float
+    mass_kg: float
+    supply_v: float
+
+
+@dataclass(frozen=True)
+class HeadJointSpec:
+    """One head-bus joint. Not a locomotion action."""
+
+    name: str
+    axis: tuple[float, float, float]
+    lower_deg: float
+    upper_deg: float
+    default_deg: float
+    peak_nm: float
+    rated_nm: float
+    no_load_rad_s: float
+    part: str
+    servo_id: int
+    torque_limited: bool
+
+    @property
+    def lower_rad(self) -> float:
+        return math.radians(self.lower_deg)
+
+    @property
+    def upper_rad(self) -> float:
+        return math.radians(self.upper_deg)
+
+    @property
+    def default_rad(self) -> float:
+        return math.radians(self.default_deg)
+
+
+@dataclass(frozen=True)
+class HardwareFeatures:
+    estop: str
+    estop_cuts: str
+    logic_stays_up: bool
+    charge_port: str
+    shore_power: bool
+    gantry: str
+    battery_hatch: str
+    antispark: bool
+    debug_cover: str
+    cooling: str
+    paw_tread: str
+    drop_bumpers: str
+    inserts: tuple[str, ...]
+    dynamic_joint_nuts: str
+    print_wall_mm: tuple[float, float]
+    shell_fit_mm: tuple[float, float]
+
+
+@dataclass(frozen=True)
 class PolicySpec:
     control_hz: float
     action: str
@@ -182,8 +267,17 @@ class RobotParams:
     structure_materials: tuple[str, ...]
     shell_material: str
     shell_bed_mm: tuple[float, float, float]
+    shell_plate_mm: float
+    shell_fit_mm: float
+    shell_wall_mm: float
     shell_covers: tuple[str, ...]
     policy: PolicySpec
+    head_joints: tuple[HeadJointSpec, ...]
+    head_servos: tuple[HeadServoSpec, ...]
+    head_bus: str
+    head_protocol: str
+    head_baud: int
+    hardware: HardwareFeatures
     bolt_on: tuple[tuple[str, str], ...]
     one_leg_rig: str
     shared_interfaces: tuple[str, ...]
@@ -191,6 +285,10 @@ class RobotParams:
     @property
     def joint_names(self) -> tuple[str, ...]:
         return tuple(binding.name for binding in self.bindings)
+
+    @property
+    def head_joint_names(self) -> tuple[str, ...]:
+        return tuple(spec.name for spec in self.head_joints)
 
     @property
     def leg_order(self) -> tuple[str, ...]:
@@ -205,6 +303,24 @@ class RobotParams:
             if spec.name == suffix:
                 return spec
         raise ContractError(f"unknown joint type {suffix!r}")
+
+    def head_joint_spec(self, name: str) -> HeadJointSpec:
+        for spec in self.head_joints:
+            if spec.name == name:
+                return spec
+        raise ContractError(f"unknown head joint {name!r}")
+
+    @property
+    def head_default_position_rad(self) -> tuple[float, ...]:
+        return tuple(spec.default_rad for spec in self.head_joints)
+
+    @property
+    def head_lower_rad(self) -> tuple[float, ...]:
+        return tuple(spec.lower_rad for spec in self.head_joints)
+
+    @property
+    def head_upper_rad(self) -> tuple[float, ...]:
+        return tuple(spec.upper_rad for spec in self.head_joints)
 
     def _per_joint(self, select) -> tuple[float, ...]:
         values: list[float] = []
@@ -283,6 +399,9 @@ def _build(path: Path, digest: str, data: Mapping[str, object]) -> RobotParams:
     bolt_on = _table(data, "bolt_on")
     bringup = _table(data, "bringup")
     interfaces = _table(data, "interfaces")
+    head_table = _table(data, "head")
+    head_joints_table = _table(data, "head_joints")
+    hardware_table = _table(data, "hardware")
 
     _exact_keys(
         robot,
@@ -389,11 +508,17 @@ def _build(path: Path, digest: str, data: Mapping[str, object]) -> RobotParams:
     camera_vendor, camera_location = _camera(camera)
     imu_primary, imu_cross_check = _imu(imu)
     materials = _structure(structure)
-    shell_material, shell_bed, shell_covers = _shell(shell)
+    shell_material, shell_bed, shell_plate, shell_fit, shell_wall, shell_covers = _shell(
+        shell
+    )
     policy = _policy(policy_table)
     bolt_pairs = _bolt_on(bolt_on)
     one_leg_rig = _bringup(bringup)
     shared = _interfaces(interfaces)
+    head_joints, head_servos, head_bus, head_protocol, head_baud = _head(
+        head_table, head_joints_table
+    )
+    hardware = _hardware(hardware_table)
 
     if actuator.count != len(bindings):
         raise ContractError("actuator.count must equal the number of joint bindings")
@@ -434,11 +559,20 @@ def _build(path: Path, digest: str, data: Mapping[str, object]) -> RobotParams:
         structure_materials=materials,
         shell_material=shell_material,
         shell_bed_mm=shell_bed,
+        shell_plate_mm=shell_plate,
+        shell_fit_mm=shell_fit,
+        shell_wall_mm=shell_wall,
         shell_covers=shell_covers,
         policy=policy,
         bolt_on=bolt_pairs,
         one_leg_rig=one_leg_rig,
         shared_interfaces=shared,
+        head_joints=head_joints,
+        head_servos=head_servos,
+        head_bus=head_bus,
+        head_protocol=head_protocol,
+        head_baud=head_baud,
+        hardware=hardware,
     )
 
 
@@ -751,11 +885,7 @@ def _imu(table: Mapping[str, object]) -> tuple[str, str]:
     )
     _eq(_string(table, "primary", "imu"), "lsm6dsv16x", "imu.primary")
     _eq(_string(table, "primary_bus", "imu"), "spi", "imu.primary_bus")
-    _eq(
-        _string(table, "mount", "imu"),
-        "front_hip_module_centerline",
-        "imu.mount",
-    )
+    _eq(_string(table, "mount", "imu"), "torso_com_low_emi", "imu.mount")
     _eq(_string(table, "cross_check", "imu"), "bno085", "imu.cross_check")
     _eq(_string(table, "cross_check_role", "imu"), "footprint", "imu.cross_check_role")
     return "lsm6dsv16x", "bno085"
@@ -775,18 +905,38 @@ def _structure(table: Mapping[str, object]) -> tuple[str, ...]:
 
 def _shell(
     table: Mapping[str, object],
-) -> tuple[str, tuple[float, float, float], tuple[str, ...]]:
-    _exact_keys(table, ("material", "bed_mm", "covers", "load_bearing"), "shell")
+) -> tuple[str, tuple[float, float, float], float, float, float, tuple[str, ...]]:
+    _exact_keys(
+        table,
+        (
+            "material",
+            "bed_mm",
+            "plate_mm",
+            "fit_mm",
+            "wall_mm",
+            "covers",
+            "load_bearing",
+        ),
+        "shell",
+    )
     _eq(_string(table, "material", "shell"), "petg", "shell.material")
     bed = _floats(table, "bed_mm", "shell", 3)
     expected = (250.0, 210.0, 200.0)
     for got, want in zip(bed, expected, strict=True):
         if not math.isclose(got, want, rel_tol=0.0, abs_tol=1e-9):
             raise ContractError("shell.bed_mm must be 250, 210, 200")
+    plate = _positive(table, "plate_mm", "shell")
+    _eq(plate, 250.0, "shell.plate_mm")
+    fit = _positive(table, "fit_mm", "shell")
+    if not 0.2 <= fit <= 0.3:
+        raise ContractError("shell.fit_mm must sit between 0.2 and 0.3")
+    wall = _positive(table, "wall_mm", "shell")
+    if not 2.5 <= wall <= 3.0:
+        raise ContractError("shell.wall_mm must sit between 2.5 and 3.0")
     covers = _strings(table, "covers", "shell")
     _eq(covers, ("legs", "bridge", "head"), "shell.covers")
     _eq(_bool(table, "load_bearing", "shell"), False, "shell.load_bearing")
-    return "petg", expected, covers
+    return "petg", expected, plate, fit, wall, covers
 
 
 def _policy(table: Mapping[str, object]) -> PolicySpec:
@@ -804,11 +954,7 @@ def _policy(table: Mapping[str, object]) -> PolicySpec:
     )
     scale = _positive(table, "action_scale_rad", "policy")
     outside = _strings(table, "outside_policy", "policy")
-    _eq(
-        outside,
-        ("head", "visor", "ear_fins", "tail", "camera"),
-        "policy.outside_policy",
-    )
+    _eq(outside, OUTSIDE_POLICY, "policy.outside_policy")
     return PolicySpec(
         control_hz=control_hz,
         action="joint_position_offset",
@@ -850,6 +996,248 @@ def _interfaces(table: Mapping[str, object]) -> tuple[str, ...]:
         "interfaces.import_macro_duck",
     )
     return modules
+
+
+def _head(
+    table: Mapping[str, object],
+    joints: Mapping[str, object],
+) -> tuple[tuple[HeadJointSpec, ...], tuple[HeadServoSpec, ...], str, str, int]:
+    _exact_keys(table, ("bus", "protocol", "baud", "order", "servo"), "head")
+    _eq(_string(table, "bus", "head"), "head_uart", "head.bus")
+    _eq(_string(table, "protocol", "head"), "feetech_sts_ttl", "head.protocol")
+    baud = _int(table, "baud", "head")
+    _eq(baud, 1_000_000, "head.baud")
+    _eq(_strings(table, "order", "head"), HEAD_JOINT_ORDER, "head.order")
+    servo_table = table["servo"]
+    if not isinstance(servo_table, dict):
+        raise ContractError("head.servo must be a table")
+    _exact_keys(servo_table, ("sts3215", "sts3032"), "head.servo")
+    servos = (
+        _servo(servo_table["sts3215"], "feetech_sts3215", "ST-3215-C018"),
+        _servo(servo_table["sts3032"], "feetech_sts3032", "ST-3032-C001"),
+    )
+    by_part = {item.part: item for item in servos}
+    _exact_keys(joints, HEAD_JOINT_ORDER, "head_joints")
+    specs: list[HeadJointSpec] = []
+    seen_ids: set[int] = set()
+    for name in HEAD_JOINT_ORDER:
+        item = joints[name]
+        if not isinstance(item, dict):
+            raise ContractError(f"head_joints.{name} must be a table")
+        specs.append(_head_joint(name, item, by_part, seen_ids))
+    jaw = specs[-1]
+    if jaw.name != "jaw" or not jaw.torque_limited:
+        raise ContractError("the jaw must be the torque-limited head joint")
+    return tuple(specs), servos, "head_uart", "feetech_sts_ttl", baud
+
+
+def _servo(table: object, part: str, sku: str) -> HeadServoSpec:
+    if not isinstance(table, dict):
+        raise ContractError(f"head.servo {part} must be a table")
+    where = f"head.servo.{part}"
+    _exact_keys(
+        table,
+        (
+            "part",
+            "sku",
+            "stall_nm",
+            "rated_nm",
+            "no_load_rad_s",
+            "mass_kg",
+            "supply_v",
+        ),
+        where,
+    )
+    _eq(_string(table, "part", where), part, f"{where}.part")
+    _eq(_string(table, "sku", where), sku, f"{where}.sku")
+    stall = _positive(table, "stall_nm", where)
+    rated = _positive(table, "rated_nm", where)
+    if rated >= stall:
+        raise ContractError(f"{where} rated torque must be below stall")
+    return HeadServoSpec(
+        part=part,
+        sku=sku,
+        stall_nm=stall,
+        rated_nm=rated,
+        no_load_rad_s=_positive(table, "no_load_rad_s", where),
+        mass_kg=_positive(table, "mass_kg", where),
+        supply_v=_positive(table, "supply_v", where),
+    )
+
+
+def _head_joint(
+    name: str,
+    table: Mapping[str, object],
+    servos: Mapping[str, HeadServoSpec],
+    seen_ids: set[int],
+) -> HeadJointSpec:
+    keys = (
+        "axis",
+        "range_deg",
+        "default_deg",
+        "peak_nm",
+        "rated_nm",
+        "no_load_rad_s",
+        "part",
+        "servo_id",
+        "torque_limited",
+    )
+    if name == "jaw":
+        keys = keys + ("hold_mass_kg", "lever_m")
+    _exact_keys(table, keys, f"head_joints.{name}")
+    part = _string(table, "part", f"head_joints.{name}")
+    if part not in servos:
+        raise ContractError(f"head_joints.{name} part {part} is not on the head bus")
+    servo = servos[part]
+    axis = _floats(table, "axis", f"head_joints.{name}", 3)
+    lower, upper = _floats(table, "range_deg", f"head_joints.{name}", 2)
+    if lower >= upper:
+        raise ContractError(f"head_joints.{name} range must be low to high")
+    default = _float(table, "default_deg", f"head_joints.{name}")
+    if not lower <= default <= upper:
+        raise ContractError(f"head_joints.{name} default is outside its range")
+    peak = _positive(table, "peak_nm", f"head_joints.{name}")
+    rated = _positive(table, "rated_nm", f"head_joints.{name}")
+    if rated > peak:
+        raise ContractError(f"head_joints.{name} rated torque exceeds peak")
+    speed = _positive(table, "no_load_rad_s", f"head_joints.{name}")
+    limited = _bool(table, "torque_limited", f"head_joints.{name}")
+    if limited:
+        if name != "jaw":
+            raise ContractError("only the jaw is torque-limited")
+        hold = _positive(table, "hold_mass_kg", f"head_joints.{name}")
+        lever = _positive(table, "lever_m", f"head_joints.{name}")
+        expected = hold * 9.80665 * lever
+        if abs(rated - expected) > 0.002:
+            raise ContractError(
+                f"jaw rated torque must be the {hold:.3f} kg hold at {lever:.3f} m"
+            )
+        if not rated < peak <= servo.stall_nm:
+            raise ContractError("jaw torque limit must sit between the hold and stall")
+    else:
+        if not math.isclose(peak, servo.stall_nm, rel_tol=0.0, abs_tol=1e-3):
+            raise ContractError(f"head_joints.{name} peak must match the servo stall")
+        if not math.isclose(rated, servo.rated_nm, rel_tol=0.0, abs_tol=1e-3):
+            raise ContractError(f"head_joints.{name} rated must match the servo")
+    if abs(speed - servo.no_load_rad_s) > 0.02:
+        raise ContractError(f"head_joints.{name} speed does not match the servo")
+    servo_id = _int(table, "servo_id", f"head_joints.{name}")
+    if servo_id in seen_ids or servo_id <= 0:
+        raise ContractError(f"head_joints.{name} servo id must be a unique positive integer")
+    seen_ids.add(servo_id)
+    return HeadJointSpec(
+        name=name,
+        axis=axis,
+        lower_deg=lower,
+        upper_deg=upper,
+        default_deg=default,
+        peak_nm=peak,
+        rated_nm=rated,
+        no_load_rad_s=speed,
+        part=part,
+        servo_id=servo_id,
+        torque_limited=limited,
+    )
+
+
+def _hardware(table: Mapping[str, object]) -> HardwareFeatures:
+    _exact_keys(
+        table,
+        (
+            "estop",
+            "estop_cuts",
+            "logic_stays_up",
+            "charge_port",
+            "shore_power",
+            "gantry",
+            "battery_hatch",
+            "antispark",
+            "main_fuse_a",
+            "motor_branch_fuse_a",
+            "debug_cover",
+            "cooling",
+            "paw_tread",
+            "drop_bumpers",
+            "inserts",
+            "dynamic_joint_nuts",
+            "print_wall_mm",
+            "shell_fit_mm",
+        ),
+        "hardware",
+    )
+    _eq(_string(table, "estop", "hardware"), "rear_top_guarded_latch", "hardware.estop")
+    _eq(_string(table, "estop_cuts", "hardware"), "motor_bus", "hardware.estop_cuts")
+    _eq(_bool(table, "logic_stays_up", "hardware"), True, "hardware.logic_stays_up")
+    _eq(
+        _string(table, "charge_port", "hardware"),
+        "rear_side_panel",
+        "hardware.charge_port",
+    )
+    _eq(_bool(table, "shore_power", "hardware"), True, "hardware.shore_power")
+    _eq(_string(table, "gantry", "hardware"), "dorsal_bolted_loop", "hardware.gantry")
+    _eq(
+        _string(table, "battery_hatch", "hardware"),
+        "quick_access",
+        "hardware.battery_hatch",
+    )
+    _eq(_bool(table, "antispark", "hardware"), True, "hardware.antispark")
+    _eq(_float(table, "main_fuse_a", "hardware"), 50.0, "hardware.main_fuse_a")
+    _eq(
+        _float(table, "motor_branch_fuse_a", "hardware"),
+        30.0,
+        "hardware.motor_branch_fuse_a",
+    )
+    _eq(
+        _string(table, "debug_cover", "hardware"),
+        "usb_c_ethernet_can",
+        "hardware.debug_cover",
+    )
+    _eq(
+        _string(table, "cooling", "hardware"),
+        "jetson_pdb_intake_exhaust",
+        "hardware.cooling",
+    )
+    _eq(_string(table, "paw_tread", "hardware"), "tpu", "hardware.paw_tread")
+    _eq(
+        _string(table, "drop_bumpers", "hardware"),
+        "tpu_replaceable",
+        "hardware.drop_bumpers",
+    )
+    inserts = _strings(table, "inserts", "hardware")
+    _eq(inserts, ("M3", "M4"), "hardware.inserts")
+    _eq(
+        _string(table, "dynamic_joint_nuts", "hardware"),
+        "nylon_lock",
+        "hardware.dynamic_joint_nuts",
+    )
+    walls = _floats(table, "print_wall_mm", "hardware", 2)
+    if not math.isclose(walls[0], 2.5, abs_tol=1e-9) or not math.isclose(
+        walls[1], 3.0, abs_tol=1e-9
+    ):
+        raise ContractError("hardware.print_wall_mm must be 2.5, 3.0")
+    fit = _floats(table, "shell_fit_mm", "hardware", 2)
+    if not math.isclose(fit[0], 0.2, abs_tol=1e-9) or not math.isclose(
+        fit[1], 0.3, abs_tol=1e-9
+    ):
+        raise ContractError("hardware.shell_fit_mm must be 0.2, 0.3")
+    return HardwareFeatures(
+        estop="rear_top_guarded_latch",
+        estop_cuts="motor_bus",
+        logic_stays_up=True,
+        charge_port="rear_side_panel",
+        shore_power=True,
+        gantry="dorsal_bolted_loop",
+        battery_hatch="quick_access",
+        antispark=True,
+        debug_cover="usb_c_ethernet_can",
+        cooling="jetson_pdb_intake_exhaust",
+        paw_tread="tpu",
+        drop_bumpers="tpu_replaceable",
+        inserts=inserts,
+        dynamic_joint_nuts="nylon_lock",
+        print_wall_mm=(2.5, 3.0),
+        shell_fit_mm=(0.2, 0.3),
+    )
 
 
 def _table(data: Mapping[str, object], key: str) -> Mapping[str, object]:

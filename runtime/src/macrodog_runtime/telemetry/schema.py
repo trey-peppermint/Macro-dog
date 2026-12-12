@@ -9,13 +9,13 @@ import struct
 import numpy as np
 
 MAGIC = 0x4D444F47
-VERSION = 1
+VERSION = 2
 
 _HEADER = struct.Struct("<IIIQBB")
 
 
 def record_size(obs_size: int, action_size: int) -> int:
-    floats = obs_size + action_size + action_size * 4 + 3 + 3 + 2
+    floats = obs_size + action_size + action_size * 4 + 3 + 3 + 3
     return _HEADER.size + floats * 4
 
 
@@ -35,6 +35,7 @@ def pack_tick(
     gravity: np.ndarray,
     voltage: float,
     current: float,
+    estop_latched: bool = False,
 ) -> bytes:
     header = _HEADER.pack(
         MAGIC,
@@ -54,7 +55,7 @@ def pack_tick(
             np.asarray(command_position, dtype=np.float32).reshape(-1),
             np.asarray(gyro, dtype=np.float32).reshape(-1),
             np.asarray(gravity, dtype=np.float32).reshape(-1),
-            np.array([voltage, current], dtype=np.float32),
+            np.array([voltage, current, 1.0 if estop_latched else 0.0], dtype=np.float32),
         ]
     )
     return header + payload.tobytes()
@@ -91,4 +92,5 @@ def unpack_tick(blob: bytes, obs_size: int, action_size: int) -> dict[str, objec
         "gravity": take(3),
         "voltage": float(take(1)[0]),
         "current": float(take(1)[0]),
+        "estop_latched": bool(take(1)[0] > 0.5),
     }

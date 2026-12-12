@@ -42,7 +42,7 @@ def build_spec(robot: RobotParams, model: RobotModel, *, actuators: bool = True)
     for name_a, name_b in exclude_pairs(colliding, parent):
         spec.add_exclude(bodyname1=name_a, bodyname2=name_b)
     if actuators:
-        _add_actuators(spec, model)
+        _add_actuators(spec, model, robot)
     _add_sensors(spec, robot, model)
     _add_keyframes(spec, robot)
     return spec
@@ -134,11 +134,17 @@ _GEOM_TYPE = {
 }
 
 
-def _add_actuators(spec: mujoco.MjSpec, model: RobotModel) -> None:
-    for body in model.bodies.values():
-        joint = body.joint
-        if joint is None:
-            continue
+def _add_actuators(spec: mujoco.MjSpec, model: RobotModel, robot: RobotParams) -> None:
+    joints = [body.joint for body in model.bodies.values() if body.joint is not None]
+    legs = list(robot.joint_names)
+    heads = list(robot.head_joint_names)
+
+    def order(joint) -> tuple[int, int]:
+        if joint.name in legs:
+            return (0, legs.index(joint.name))
+        return (1, heads.index(joint.name))
+
+    for joint in sorted(joints, key=order):
         actuator = spec.add_actuator(
             name=joint.name,
             target=joint.name,
@@ -217,15 +223,17 @@ def _sensor(spec, sensor_type, name, objtype, objname, intprm=None) -> None:
 
 
 def _add_keyframes(spec: mujoco.MjSpec, robot: RobotParams) -> None:
+    # DFS visits the head chain before the legs, so head defaults lead qpos.
+    head = [robot.head_joint_spec(name).default_rad for name in robot.head_joint_names]
     height = stand_height(robot)
-    home = list(robot.default_position_rad)
+    home = head + list(robot.default_position_rad)
     _key(spec, "home", height, (1.0, 0.0, 0.0, 0.0), home)
-    crouch = _pose(robot, hip_delta=0.35, knee_delta=0.45)
-    crouch_height = _feet_on_ground(robot, crouch)
-    _key(spec, "crouch", crouch_height, (1.0, 0.0, 0.0, 0.0), crouch)
+    crouch_legs = _pose(robot, hip_delta=0.35, knee_delta=0.45)
+    crouch_height = _feet_on_ground(robot, crouch_legs)
+    _key(spec, "crouch", crouch_height, (1.0, 0.0, 0.0, 0.0), head + crouch_legs)
     # On the hip modules: a half turn about x plus a nose-down pitch, with the
     # legs folded so the trunk boxes are the lowest primitives.
-    lying_joints = _absolute_pose(robot, hip=0.2, knee=0.4)
+    lying_joints = head + _absolute_pose(robot, hip=0.2, knee=0.4)
     quat = _quat_roll_pitch(math.pi, -1.2)
     _key(spec, "lying", 0.20, quat, lying_joints)
 

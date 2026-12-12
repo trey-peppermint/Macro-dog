@@ -39,7 +39,7 @@ Macro Duck is a separate repository. This repo does not import it. The shared in
 |---|---|---|
 | Degrees of freedom | 3 per leg, 12 policy joints | Decision |
 | Joint order | `fl`, `fr`, `rl`, `rr`, and within a leg `hip_abduction`, `hip_pitch`, `knee` | Decision |
-| Frame | x forward, y left, z up. Root link is the front hip module, which carries the IMU | Decision |
+| Frame | x forward, y left, z up. Root link is the front hip module. The IMU is a rigid mount near the torso center of mass | Decision |
 | Thigh, shank | 0.200 m, 0.200 m | Baseline |
 | Foot | Ball, 0.040 m diameter | Decision |
 | Hip spacing | 0.450 m fore-aft. Abduction axis at y = ±0.055 m. Abduction offset 0.070 m. Track 0.250 m | Baseline. Track is `2 * (0.055 + 0.070)` |
@@ -170,10 +170,11 @@ Sizing-note power, calculated, not re-derived here: about 65 W standing, about 2
 |---|---|---|
 | Host | Jetson Orin Nano Super | Yes, it runs the policy |
 | CAN | Two SocketCAN interfaces, `can0` and `can1` | Yes, as the actuator buses |
-| IMU | LSM6DSV16X, SPI, front hip module, centerline | Yes. Gyro and gravity are observation terms |
+| IMU | LSM6DSV16X, SPI, rigid mount near the torso center of mass, away from motor phase wires and the buck converters | Yes. Gyro and gravity are observation terms |
 | IMU cross-check | BNO085 footprint | No. The footprint is for bring-up comparison |
 | Camera | Orbbec depth, front visor | No |
-| Head, visor, ear-fins, tail | Mounts, and the head shell | No |
+| Head bus | Feetech STS on `head_uart`, not CAN and not an RS02. Yaw, pitch, roll, two ears, jaw | No. State and targets are observation terms. They are not actions |
+| Head, visor, speaker, microphone, eyes, tail | Mounts and devices on the head. The tail stays a mount | No |
 
 The draft plan's Pi 5, two-channel CAN HAT, and Pi camera are not the baseline.
 
@@ -206,6 +207,7 @@ These are the 2026-12-12 sizing-note figures so this document can stand alone. T
 | Fasteners and miscellaneous | 0.30 | Estimate |
 | Nominal total | 9.53 | Estimate |
 | Design cap | 10.5 | Decision |
+| CAD assembled mass | 10.400 | Generated. `cad/export/robot_model.json`, inertial `source = "cad"`. Shell mass is inside the link inertias and is not added again |
 
 Torque at the motor, from the same note, at the 10.5 kg cap. Calculated.
 
@@ -217,11 +219,13 @@ Torque at the motor, from the same note, at the 10.5 kg cap. Calculated.
 
 Gallop in that note reaches the rated torque and is a burst-only stretch goal, not a v1 requirement. Without the 1.5 knee ratio the same note's trot RMS exceeds the rated torque, which is why the knee drive is remote.
 
+`macrodog_sim.torque_audit` recomputes quasi-static joint torque from the CAD mass and the MuJoCo Jacobian. A trot is a half-sine on one diagonal pair: pair peak `(pi/2)*m*g`, so each foot peaks at `(pi/4)*m*g`, and the RMS of that 50 percent duty half-sine is half the peak. With the 10.400 kg body and a 250 g jaw payload, the worst steady-trot joint is a front knee at 47.6 percent of peak and 67.4 percent of rated. Crouch uses the same foot force in the crouch pose (front knee peak 55.9 percent). Stand-up is that crouch pose with a 0.5 g rise on the pair (front knee peak 84.1 percent, inside the 90 percent push gate). A one-foot catch of `(pi/2)*m*g` reaches 96.2 percent of rear-knee peak. That is still inside the RS02 peak. Replacing all twelve RS02s with RS03s (880 g each) would add about 5.7 kg and break the 10.5 kg cap, so the leg actuator stays the RS02.
+
 ## Policy contract
 
-Version 1 is implemented in `macrodog_contract`. For this robot the observation has 53 floats and the action has 12 floats. `observation_layout_for(robot)` and `action_layout_for(robot)` build them from the loaded joint list, so the order cannot be typed again in the sim or the runtime.
+Version 2 is implemented in `macrodog_contract`. For this robot the observation has 71 floats and the action has 12 floats. `observation_layout_for(robot)` and `action_layout_for(robot)` build them from the loaded joint list, so the order cannot be typed again in the sim or the runtime. The action is only the twelve leg joints.
 
-Observation layout. Prefix size 17, then three blocks of N = 12.
+Observation layout. Prefix size 17, then three blocks of N = 12, then three head blocks of H = 6.
 
 | Index | Term | Size | Definition |
 |---|---|---|---|
@@ -234,8 +238,17 @@ Observation layout. Prefix size 17, then three blocks of N = 12.
 | 17:29 | `joint_pos` | 12 | `q - q_default`, rad, joint order |
 | 29:41 | `joint_vel` | 12 | rad/s, joint order |
 | 41:53 | `last_action` | 12 | Previous raw action. Zeros on the first tick |
+| 53:59 | `head_joint_pos` | 6 | `q - q_default` for `head_yaw`, `head_pitch`, `head_roll`, `ear_left`, `ear_right`, `jaw` |
+| 59:65 | `head_joint_vel` | 6 | rad/s, same order |
+| 65:71 | `head_joint_target` | 6 | Target minus default. The policy does not write these |
 
 `assemble_observation` places those named blocks into the flat vector. The caller computes each block. A missing or extra block is an error.
+
+Head ranges, chosen so the ears do not sweep into the front cowls: yaw ±75° about +z, pitch −40° to +55° about +y, roll ±40° about +x, ears ±90° about +x, jaw 0° to 45° about +y. Yaw, pitch, and roll use Feetech ST-3215-C018 (30 kg·cm stall). The ears use ST-3032-C001. The jaw uses an ST-3215 torque-limited to 0.45 N·m so a 250 g hold at 80 mm (0.196 N·m) stays inside the limit. Training randomizes those joints and a 0–250 g jaw payload. v1 fall recovery stays operator-assisted damp-and-wait.
+
+The neck bracket is a PA-CF solid bolted to the front pelvis plates. The CAD audit measures 0.25 mm between the bracket spigot and the yaw-ring bore (a radial fit, not a 30 mm float) and 0.30 mm between the bracket and each pelvis plate (the bolt gap). The visor pane overlaps the head shell by about 248 mm³, with the opening smaller than the pane plus alignment tabs, so the side slivers are closed. Cosmetic shells stay out of the foot and leg collision geoms.
+
+The rear/top e-stop is a guarded latch that cuts the motor bus and leaves the Jetson up. Every hardware sample carries pack voltage and that latched state. Hardware mode does not enter walk without a policy whose ONNX `macrodog_contract` metadata matches this layout, including `head_joint_names`.
 
 The action is a joint position offset, in the same joint order, in radians at the joint:
 

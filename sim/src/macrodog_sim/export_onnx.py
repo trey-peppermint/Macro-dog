@@ -59,6 +59,7 @@ def contract_record(robot, layout) -> dict:
         "layout_version": layout.version,
         "control_hz": robot.policy.control_hz,
         "joint_names": list(robot.joint_names),
+        "head_joint_names": list(robot.head_joint_names),
         "obs_terms": [{"name": term.name, "size": term.size} for term in layout.terms],
         "obs_size": layout.size,
         "action_size": action.size,
